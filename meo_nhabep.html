@@ -1,4 +1,28 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Tra Cuu Meo Nha Bep (Offline)</title><style>body{background:#0d1015;color:#f5f7fa;font-family:Segoe UI,Arial,sans-serif;font-size:20px;font-weight:600;margin:0;padding:24px;line-height:1.5}.wrap{max-width:1140px;margin:0 auto}h1{font-size:32px;font-weight:800;color:#58a6ff;margin:0 0 16px}input{width:100%;padding:16px 20px;font-size:22px;font-weight:700;color:#fff;background:#1a202c;border:2px solid #3b465b;border-radius:10px;box-sizing:border-box;margin-bottom:20px}.card{background:#161b24;border:1px solid #2c3547;border-radius:12px;padding:20px;margin-bottom:16px}.meta{font-size:16px;color:#9db0c9;font-weight:700}.title{font-size:23px;font-weight:800;color:#ffd166;margin-top:8px}.content{font-size:21px;margin-top:8px}.reel-link{display:inline-block;margin-top:14px;padding:10px 16px;background:#1f6feb;color:#fff;font-size:18px;font-weight:800;text-decoration:none;border-radius:8px}.reel-url{display:block;margin-top:6px;font-size:15px;color:#79c0ff;word-break:break-all}</style></head><body><div class="wrap"><h1>TRA CUU MEO NHA BEP &amp; REEL (OFFLINE)</h1><input id="q" type="text" placeholder="Nhap tu khoa de loc nhanh..." oninput="render()"><div id="list"></div></div><script id="du-lieu-nhung" type="application/json">[
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tra Cứu Mẹo Nhà Bếp & Reel (Offline)</title>
+<style>
+body{background:#0d1015;color:#f5f7fa;font-family:Segoe UI,Arial,sans-serif;font-size:20px;font-weight:600;margin:0;padding:24px;line-height:1.5}
+.wrap{max-width:1140px;margin:0 auto}
+h1{font-size:32px;font-weight:800;color:#58a6ff;margin:0 0 16px}
+input{width:100%;padding:16px 20px;font-size:22px;font-weight:700;color:#fff;background:#1a202c;border:2px solid #3b465b;border-radius:10px;box-sizing:border-box;margin-bottom:20px}
+.card{background:#161b24;border:1px solid #2c3547;border-radius:12px;padding:20px;margin-bottom:16px}
+.meta{font-size:16px;color:#9db0c9;font-weight:700}
+.title{font-size:23px;font-weight:800;color:#ffd166;margin-top:8px}
+.content{font-size:21px;margin-top:8px}
+.reel-link{display:inline-block;margin-top:14px;padding:10px 16px;background:#1f6feb;color:#fff;font-size:18px;font-weight:800;text-decoration:none;border-radius:8px}
+.reel-url{display:block;margin-top:6px;font-size:15px;color:#79c0ff;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TRA CỨU MẸO NHÀ BẾP & REEL (OFFLINE)</h1>
+  <input id="q" type="text" placeholder="Nhập từ khóa để lọc nhanh..." oninput="render()">
+  <div id="list"></div>
+</div>
+<script id="du-lieu-nhung" type="application/json">[
     {
         "id":  1,
         "nguon":  "Facebook Reel - Thuoc phim cua Cong (22K)",
@@ -23,4 +47,27 @@
         "noi_dung":  "1. Coca-cola -\u003e Han che uong vi co the khien tang can nhanh. 2. Hoi chan -\u003e Bo sung vitamin B1 giup khu mui hoi chan. 3. Rang o vang -\u003e Kem danh rang PKER. 4. Ngay khi ngu -\u003e Uong vitamin C giup ngu ngon suot dem? 5. Toc rung -\u003e Dau goi Degu. 6. Toc bac -\u003e Su dung vitamin H giup toc den tro lai ma khong can nhuom.",
         "thoi_gian":  "2026-12-17 15:02:10"
     }
-]</script><script>const raw=JSON.parse(document.getElementById("du-lieu-nhung").textContent);function esc(s){return String(s||"").replace(/[&<>"\x27]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\x27":"&#39;"}[m]));}function urlOk(s){const v=String(s||"").trim();return /^https?:\/\//i.test(v)?v.replace(/"/g,"&quot;"):"https://www.facebook.com/profile.php?id=61597014720849&sk=reels_tab";}function render(){const kw=document.getElementById("q").value.trim().toLowerCase();const f=kw?raw.filter(x=>(String(x.tieu_de||"")+" "+String(x.noi_dung||"")+" "+String(x.nguon||"")+" "+String(x.link_reel||"")).toLowerCase().includes(kw)):raw;const el=document.getElementById("list");if(!f.length){el.innerHTML="<div class=\"card\">Khong tim thay ket qua phu hop.</div>";return;}el.innerHTML=f.map(x=>{const u=urlOk(x.link_reel);return "<div class=\"card\"><div class=\"meta\">#"+esc(x.id)+" - "+esc(x.nguon)+" ("+esc(x.thoi_gian)+")</div>"+(x.tieu_de?"<div class=\"title\">"+esc(x.tieu_de)+"</div>":"")+"<div class=\"content\">"+esc(x.noi_dung)+"</div><a class=\"reel-link\" href=\""+u+"\" target=\"_blank\" rel=\"noopener noreferrer\">Mo bai Reel thuc te</a><span class=\"reel-url\">"+esc(u)+"</span></div>";}).join("");}render();</script></body></html>
+]</script>
+<script>
+const raw = JSON.parse(document.getElementById("du-lieu-nhung").textContent);
+function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+function urlOk(s){const v=String(s||"").trim();return /^https?:\/\//i.test(v)?v.replace(/"/g,"&quot;"):"https://www.facebook.com/profile.php?id=61597014720849&sk=reels_tab";}
+function render(){
+  const kw = document.getElementById("q").value.trim().toLowerCase();
+  const f = kw ? raw.filter(x => (String(x.tieu_de||"")+" "+String(x.noi_dung||"")+" "+String(x.nguon||"")+" "+String(x.link_reel||"")).toLowerCase().includes(kw)) : raw;
+  const el = document.getElementById("list");
+  if (!f.length){ el.innerHTML='<div class="card">Không tìm thấy kết quả phù hợp.</div>'; return; }
+  el.innerHTML = f.map(x => {
+    const u = urlOk(x.link_reel);
+    return '<div class="card"><div class="meta">#'+esc(x.id)+' - '+esc(x.nguon)+' ('+esc(x.thoi_gian)+')</div>'
+      + (x.tieu_de ? '<div class="title">'+esc(x.tieu_de)+'</div>' : '')
+      + '<div class="content">'+esc(x.noi_dung)+'</div>'
+      + '<a class="reel-link" href="'+u+'" target="_blank" rel="noopener noreferrer">Mở bài Reel thực tế</a>'
+      + '<span class="reel-url">'+esc(u)+'</span></div>';
+  }).join("");
+}
+render();
+</script>
+</body>
+</html>
+
