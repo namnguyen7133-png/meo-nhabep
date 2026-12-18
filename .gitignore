@@ -1,0 +1,12 @@
+_luu_tru_trung/
+*.bak
+*.bak_*
+*.hong.bak
+*.tmp
+__pycache__/
+powershell
+reel_vong_state.json
+reel_da_mo.txt
+reel_tap_theo.txt
+ongcachlamdep.json
+vuminhviet_soimat.json
