@@ -3,26 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tra Cứu Mẹo Nhà Bếp & Reel</title>
+<title>Tra Cứu Mẹo Nhà Bếp &amp; Reel</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin:0; padding:24px; background:#0f1117; color:#e6e6e6;
-         font-family:'Segoe UI',system-ui,sans-serif; font-size:18px; line-height:1.7; }
-  h1 { font-size:30px; font-weight:800; color:#ffd166; text-align:center; margin-bottom:8px; }
-  .sub { text-align:center; color:#9aa0a6; margin-bottom:24px; }
-  input#q { display:block; width:100%; max-width:640px; margin:0 auto 24px;
-            padding:14px 18px; font-size:18px; border-radius:12px;
-            border:2px solid #303544; background:#1a1d26; color:#fff; }
-  .card { background:#1a1d26; border:1px solid #2a2f3d; border-radius:14px;
-          padding:18px 22px; margin:0 auto 18px; max-width:900px; }
-  .meta { color:#9aa0a6; font-size:15px; margin-bottom:6px; }
-  .title { font-size:22px; font-weight:800; color:#ffd166; margin:6px 0 10px; }
-  .content { white-space:pre-wrap; font-weight:600; font-size:18px; color:#f2f2f2; }
-  .btn { display:inline-block; margin-top:12px; padding:10px 16px; border-radius:10px;
-         background:#3b5bfd; color:#fff; font-weight:700; text-decoration:none; }
-  .btn:hover { background:#5470ff; }
-  .url { display:block; margin-top:8px; color:#8ab4f8; font-size:15px; word-break:break-all; }
-  .empty { color:#ff6b6b; font-style:italic; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #0d0f14;
+    color: #ffffff;
+    font-family: "Arial", "Helvetica Neue", "Segoe UI", Tahoma, sans-serif;
+    font-size: 20px;
+    line-height: 1.75;
+    font-weight: 600;
+    -webkit-font-smoothing: antialiased;
+    padding: 24px 16px 60px;
+  }
+  h1 {
+    font-size: 34px;
+    font-weight: 900;
+    color: #ffd166;
+    text-align: center;
+    margin: 0 0 6px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+  .sub {
+    text-align: center;
+    color: #b0b6c0;
+    font-size: 18px;
+    margin-bottom: 28px;
+  }
+  #q {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto 32px;
+    padding: 16px 20px;
+    font-size: 20px;
+    font-weight: 600;
+    border-radius: 14px;
+    border: 2px solid #3a4152;
+    background: #161a22;
+    color: #ffffff;
+    outline: none;
+  }
+  #q:focus { border-color: #5470ff; }
+  .card {
+    background: #151922;
+    border: 1px solid #2a3040;
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin: 0 auto 22px;
+    max-width: 960px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  }
+  .meta {
+    color: #9aa3b2;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .title {
+    font-size: 26px;
+    font-weight: 900;
+    color: #ffd166;
+    margin: 4px 0 14px;
+    line-height: 1.35;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  }
+  .content {
+    white-space: pre-wrap;
+    font-size: 20px;
+    font-weight: 600;
+    color: #f4f6fa;
+    line-height: 1.8;
+  }
+  .btn {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #3b5bfd;
+    color: #ffffff !important;
+    font-weight: 800;
+    font-size: 18px;
+    text-decoration: none;
+    border: 2px solid #5470ff;
+  }
+  .btn:hover { background: #5470ff; }
+  .url {
+    display: block;
+    margin-top: 10px;
+    color: #8ab4f8;
+    font-size: 16px;
+    font-weight: 600;
+    word-break: break-all;
+  }
+  .empty {
+    color: #ff6b6b;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 18px;
+  }
 </style>
 </head>
 <body>
@@ -44,78 +124,6 @@ const DATA = [
   {
     "id": 2,
     "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:53:23",
-    "tieu_de": "7 ĐIỀU BÁC SĨ SẼ KHÔNG NÓI VỚI BẠN, NHƯNG TÔI NÓI",
-    "noi_dung": "1. Bia: Uống ít lại (Hoặc tinh hoàn của bạn sẽ teo lại).\n2. Sau khi đi vệ sinh ra: Lau từ trước ra sau (ngừa bệnh UTI).\n3. Răng vàng: Kem đánh răng PKER trên Shopee (Có thể làm trắng răng bật tone trong 7 ngày).\n4. Thịt bò: Phụ nữ nên ăn ít lại (và đừng nên hiến máu, vì điều đó khiến việc mang thai bé khó khăn hơn nhiều).\n5. Rụng tóc: Dầu gội DIGU mua trên sàn Shopee (Giúp tóc giảm gãy rụng và xơ yếu chỉ trong một tuần sử dụng dầu gội).\n6. Cà phê đen: Đừng cho thêm đường (Có thể giúp ngăn ung thư gan).",
-    "link_reel": "https://www.facebook.com/reel/3427205484154639/",
-    "anh": "0002_9b8d3c75.jpg"
-  },
-  {
-    "id": 3,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:53:28",
-    "tieu_de": "7 ĐIỀU BÁC SĨ SẼ KHÔNG NÓI VỚI BẠN, NHƯNG TÔI NÓI",
-    "noi_dung": "1. Bia: Uống ít lại (hoặc tinh hoàn của bạn sẽ teo lại).\n2. Sau khi đi vệ sinh ra: Lau từ trước ra sau (ngừa bệnh UTI).\n3. Răng vàng: Kem đánh răng PKER trên Shopee (có thể làm trắng răng bật tone trong 7 ngày).\n4. Thịt bò: Phụ nữ nên ăn ít lại (và đừng nên hiến máu, vì điều đó khiến việc mang thai bé khó khăn hơn nhiều).\n5. Rụng tóc: Dầu gội DIGU mua trên sàn Shopee (giúp tóc giảm gãy rụng và xơ yếu chỉ trong một tuần sử dụng dầu gội).\n6. Cà phê đen: Đừng cho thêm đường (có thể giúp ngăn ung thư gan).",
-    "link_reel": "https://www.facebook.com/reel/1845150806525098/",
-    "anh": "0003_6ad4a29e.jpg"
-  },
-  {
-    "id": 2,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 07:52:44",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" → Mất cân bằng đường huyết.\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B.\n3. Chóng mặt khi đứng dậy → Suy tuyến thượng thận.\n4. Gót chân nứt nẻ → Tắc nghẽn túi mật.\n5. Vết cà phê khó tẩy → Hiện tượng mất khoáng men răng.\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori.\n7. Mất 1/3 lông mày → Suy giáp.\n8. Thèm ăn đồ nướng: Sự phát triển quá mức của nấm men.\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày).\n10. Ác mộng → Tắc nghẽn gan.\n11. Hôi miệng → Tăng sinh vi khuẩn đường ruột.\n12. Dễ bị cháy nắng - Omega-3 cần thiết.\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày).\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể. Hãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1937814980705696/",
-    "anh": "0004_aeb1d931.jpg"
-  },
-  {
-    "id": 5,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:53:33",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" -> Mất cân bằng đường huyết\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B\n3. Chóng mặt khi đứng dậy -> Suy tuyến thượng thận\n4. Gót chân nứt nẻ -> Tắc nghẽn túi mật\n5. Vết cà phê khó tẩy -> Hiện tượng mất khoáng men răng\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori\n7. Mất 1/3 lông mày -> Suy giáp\n8. Thèm ăn đồ nướng Sự phát triển quá mức của nấm men\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày\n10. Ác mộng -> Tắc nghẽn gan\n11. Hôi miệng -> Tăng sinh vi khuẩn đường ruột\n12. Dễ bị cháy nắng - Omega-3 cần thiết\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể\nHãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1661839262408360/",
-    "anh": "0005_58c7d4bf.jpg"
-  },
-  {
-    "id": 6,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:53:37",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" -> Mất cân bằng đường huyết\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B\n3. Chóng mặt khi đứng dậy -> Suy tuyến thượng thận\n4. Gót chân nứt nẻ -> Tắc nghẽn túi mật\n5. Vết cà phê khó tẩy -> Hiện tượng mất khoáng men răng\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori\n7. Mất 1/3 lông mày -> Suy giáp\n8. Thèm ăn đồ nướng: Sự phát triển quá mức của nấm men\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày)\n10. Ác mộng -> Tắc nghẽn gan\n11. Hôi miệng -> Tăng sinh vi khuẩn đường ruột\n12. Dễ bị cháy nắng - Omega-3 cần thiết\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày)\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể, hãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1146526528276402/",
-    "anh": "0006_edd9e1f6.jpg"
-  },
-  {
-    "id": 3,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 07:52:48",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" → Mất cân bằng đường huyết.\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B.\n3. Chóng mặt khi đứng dậy → Suy tuyến thượng thận.\n4. Gót chân nứt nẻ → Tắc nghẽn túi mật.\n5. Vết cà phê khó tẩy → Hiện tượng mất khoáng men răng.\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori.\n7. Mất 1/3 lông mày → Suy giáp.\n8. Thèm ăn đồ nướng: Sự phát triển quá mức của nấm men.\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày).\n10. Ác mộng → Tắc nghẽn gan.\n11. Hôi miệng → Tăng sinh vi khuẩn đường ruột.\n12. Dễ bị cháy nắng - Omega-3 cần thiết.\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày).\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể. Hãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1748762883522607/",
-    "anh": "0007_48f8e0bd.jpg"
-  },
-  {
-    "id": 8,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:53:42",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" -> Mất cân bằng đường huyết.\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B.\n3. Chóng mặt khi đứng dậy -> Suy tuyến thượng thận.\n4. Gót chân nứt nẻ -> Tắc nghẽn túi mật.\n5. Vết cà phê khó tẩy -> Hiện tượng mất khoáng men răng.\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori.\n7. Mất 1/3 lông mày -> Suy giáp.\n8. Thèm ăn đồ nướng -> Sự phát triển quá mức của nấm men.\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày).\n10. Ác mộng -> Tắc nghẽn gan.\n11. Hôi miệng -> Tăng sinh vi khuẩn đường ruột.\n12. Dễ bị cháy nắng - Omega-3 cần thiết.\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày).\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể. Hãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/4540439612769260/",
-    "anh": "0008_635f8c2f.jpg"
-  },
-  {
-    "id": 4,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 07:52:52",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" -> Mất cân bằng đường huyết.\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B.\n3. Chóng mặt khi đứng dậy -> Suy tuyến thượng thận.\n4. Gót chân nứt nẻ -> Tắc nghẽn túi mật.\n5. Vết cà phê khó tẩy -> Hiện tượng mất khoáng men răng.\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori.\n7. Mất 1/3 lông mày -> Suy giáp.\n8. Thèm ăn đồ nướng Sự phát triển quá mức của nấm men.\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày).\n10. Ác mộng -> Tắc nghẽn gan.\n11. Hôi miệng -> Tăng sinh vi khuẩn đường ruột.\n12. Dễ bị cháy nắng - Omega-3 cần thiết.\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày).\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể.\nHãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1790284509376990/",
-    "anh": "0009_8e86edc2.jpg"
-  },
-  {
-    "id": 10,
-    "nguon": "Facebook Reel",
     "thoi_gian": "2026-12-18 08:53:47",
     "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
     "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" -> Mất cân bằng đường huyết.\n2. \"Muỗi rất thích tôi\" -> Nhu cầu vitamin B.\n3. Chóng mặt khi đứng dậy -> Suy tuyến thượng thận.\n4. Gót chân nứt nẻ -> Tắc nghẽn túi mật.\n5. Vết cà phê khó tẩy -> Hiện tượng mất khoáng men răng.\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori.\n7. Mất 1/3 lông mày -> Suy giáp.\n8. Thèm ăn đồ nướng -> Sự phát triển quá mức của nấm men.\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày).\n10. Ác mộng -> Tắc nghẽn gan.\n11. Hôi miệng -> Tăng sinh vi khuẩn đường ruột.\n12. Dễ bị cháy nắng - Omega-3 cần thiết.\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày).\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể. Hãy theo dõi trang này.",
@@ -123,52 +131,7 @@ const DATA = [
     "anh": "0010_94e73163.jpg"
   },
   {
-    "id": 11,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:53:50",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" -> Mất cân bằng đường huyết\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B\n3. Chóng mặt khi đứng dậy -> Suy tuyến thượng thận\n4. Gót chân nứt nẻ -> Tắc nghẽn túi mật\n5. Vết cà phê khó tẩy -> Hiện tượng mất khoáng men răng\n6. Ợ nóng / trào ngược do vi khuẩn H.pylori\n7. Mất 1/3 lông mày -> Suy giáp\n8. Thèm ăn đồ nướng - Sự phát triển quá mức của nấm men\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày)\n10. Ác mộng -> Tắc nghẽn gan\n11. Hôi miệng -> Tăng sinh vi khuẩn đường ruột\n12. Dễ bị cháy nắng - Omega-3 cần thiết\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày)\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể\nHãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1818689252736445/",
-    "anh": "0011_14471ebd.jpg"
-  },
-  {
-    "id": 5,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 07:52:57",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" -> Mất cân bằng đường huyết\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B\n3. Chóng mặt khi đứng dậy -> Suy tuyến thượng thận\n4. Gót chân nứt nẻ -> Tắc nghẽn túi mật\n5. Vết cà phê khó tẩy -> Hiện tượng mất khoáng men răng\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori\n7. Mất 1/3 lông mày -> Suy giáp\n8. Thèm ăn đồ nướng Sự phát triển quá mức của nấm men\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày\n10. Ác mộng -> Tắc nghẽn gan\n11. Hôi miệng -> Tăng sinh vi khuẩn đường ruột\n12. Dễ bị cháy nắng - Omega-3 cần thiết\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể\nHãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1175359325201067/",
-    "anh": "0012_5bfd0b31.jpg"
-  },
-  {
-    "id": 13,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:53:55",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" → Mất cân bằng đường huyết.\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B.\n3. Chóng mặt khi đứng dậy → Suy tuyến thượng thận.\n4. Gót chân nứt nẻ → Tắc nghẽn túi mật.\n5. Vết cà phê khó tẩy → Hiện tượng mất khoáng men răng.\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori.\n7. Mất 1/3 lông mày → Suy giáp.\n8. Thèm ăn đồ nướng: Sự phát triển quá mức của nấm men.\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày).\n10. Ác mộng → Tắc nghẽn gan.\n11. Hôi miệng → Tăng sinh vi khuẩn đường ruột.\n12. Dễ bị cháy nắng - Omega-3 cần thiết.\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày).\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể. Hãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1173846915103095/",
-    "anh": "0013_2b051802.jpg"
-  },
-  {
-    "id": 14,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:54:00",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" → Mất cân bằng đường huyết.\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B.\n3. Chóng mặt khi đứng dậy → Suy tuyến thượng thận.\n4. Gót chân nứt nẻ → Tắc nghẽn túi mật.\n5. Vết cà phê khó tẩy → Hiện tượng mất khoáng men răng.\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori.\n7. Mất 1/3 lông mày → Suy giáp.\n8. Thèm ăn đồ nướng: Sự phát triển quá mức của nấm men.\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày).\n10. Ác mộng → Tắc nghẽn gan.\n11. Hôi miệng → Tăng sinh vi khuẩn đường ruột.\n12. Dễ bị cháy nắng - Omega-3 cần thiết.\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày).\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể. Hãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1297955012535550/",
-    "anh": "0014_7e5c5d51.jpg"
-  },
-  {
-    "id": 15,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:54:04",
-    "tieu_de": "NHỮNG TRIỆU CHỨNG THƯỜNG GẶP MÀ BẠN KHÔNG BIẾT LÀ TRIỆU CHỨNG",
-    "noi_dung": "1. Thức dậy lúc 3 giờ sáng \"để đi tiểu\" → Mất cân bằng đường huyết.\n2. \"Muỗi rất thích tôi\" - Nhu cầu vitamin B.\n3. Chóng mặt khi đứng dậy → Suy tuyến thượng thận.\n4. Gót chân nứt nẻ → Tắc nghẽn túi mật.\n5. Vết cà phê khó tẩy → Hiện tượng mất khoáng men răng.\n6. Ợ nóng/trào ngược do vi khuẩn H.pylori.\n7. Mất 1/3 lông mày → Suy giáp.\n8. Thèm ăn đồ nướng: Sự phát triển quá mức của nấm men.\n9. Kem đánh răng PKER trên Shopee (răng trắng sáng bật tone chỉ sau 5 ngày).\n10. Ác mộng → Tắc nghẽn gan.\n11. Hôi miệng → Tăng sinh vi khuẩn đường ruột.\n12. Dễ bị cháy nắng - Omega-3 cần thiết.\n13. Dầu gội Digu trên Shopee (Kích thích tóc mọc như cỏ chỉ sau 5 ngày).\n14. Dễ bị bầm tím: Có thể liên quan đến việc thiếu hụt vitamin C hoặc vitamin K.\n15. Để tìm hiểu các mẹo sức khỏe và cải thiện sức khỏe tổng thể. Hãy theo dõi trang này.",
-    "link_reel": "https://www.facebook.com/reel/1693885412144267/",
-    "anh": "0015_cc558f88.jpg"
-  },
-  {
-    "id": 6,
+    "id": 3,
     "nguon": "Facebook Reel",
     "thoi_gian": "2026-12-18 07:53:01",
     "tieu_de": "Bí mật bác sĩ không bao giờ nói cho bạn",
@@ -177,7 +140,7 @@ const DATA = [
     "anh": "0016_4132f89d.jpg"
   },
   {
-    "id": 7,
+    "id": 4,
     "nguon": "Facebook Reel",
     "thoi_gian": "2026-12-18 07:53:05",
     "tieu_de": "Bí mật bác sĩ không bao giờ tiết lộ cho bạn",
@@ -186,7 +149,7 @@ const DATA = [
     "anh": "0017_cdaa6cad.jpg"
   },
   {
-    "id": 8,
+    "id": 5,
     "nguon": "Facebook Reel",
     "thoi_gian": "2026-12-18 07:53:09",
     "tieu_de": "Bí mật ngay cả bác sĩ cũng không nói với bạn",
@@ -195,7 +158,7 @@ const DATA = [
     "anh": "0018_dc102ddc.jpg"
   },
   {
-    "id": 9,
+    "id": 6,
     "nguon": "Facebook Reel",
     "thoi_gian": "2026-12-18 07:53:13",
     "tieu_de": "BÍ MẬT TUYỆT ĐỐI KHÔNG TIẾT LỘ CHO AI",
@@ -204,7 +167,7 @@ const DATA = [
     "anh": "0019_9f5594b1.jpg"
   },
   {
-    "id": 10,
+    "id": 7,
     "nguon": "Facebook Reel",
     "thoi_gian": "2026-12-18 07:53:17",
     "tieu_de": "Bí mật mà ngay cả bác sĩ cũng không tiết lộ",
@@ -213,34 +176,7 @@ const DATA = [
     "anh": "0020_2dc0ab0a.jpg"
   },
   {
-    "id": 11,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 07:53:21",
-    "tieu_de": "Bí mật mà ngay cả bác sĩ cũng không tiết lộ",
-    "noi_dung": "1. Rượu bia: Uống ít - khuôn mặt lão hóa nhanh\n2. Coca-Cola: Vitamin B12 - loại bỏ hơi thở có mùi vào buổi sáng ngay lập tức\n3. Tiêu chảy: Vitamin B5 - giúp ổn định lại đường ruột chỉ sau một đêm\n4. Răng vàng: Kem đánh răng PKER trên Shopee làm sáng trắng răng trong một tuần\n5. Tóc bạc: Vitamin H (tóc sẽ đen lại mà không cần nhuộm)\n6. Rụng tóc: Dầu gội DIGU trên Shopee (7 ngày tóc mọc nhanh như cỏ dại)",
-    "link_reel": "https://www.facebook.com/reel/1671316861131687/",
-    "anh": "0021_eac6126b.jpg"
-  },
-  {
-    "id": 12,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 07:53:25",
-    "tieu_de": "Bí mật mà ngay cả bác sĩ cũng không tiết lộ",
-    "noi_dung": "1. Rượu bia: Uống ít - khuôn mặt lão hóa nhanh.\n2. Coca-Cola: Vitamin B12 - loại bỏ hơi thở có mùi vào buổi sáng ngay lập tức.\n3. Tiêu chảy: Vitamin B5 - giúp ổn định lại đường ruột chỉ sau một đêm.\n4. Răng vàng: Kem đánh răng PKER trên Shopee làm sáng trắng răng trong một tuần.\n5. Tóc bạc: Vitamin H (tóc sẽ đen lại mà không cần nhuộm).\n6. Rụng tóc: Dầu gội DIGU trên Shopee (7 ngày tóc mọc nhanh như cỏ dại).",
-    "link_reel": "https://www.facebook.com/reel/2274498670168638/",
-    "anh": "0022_d43b09d1.jpg"
-  },
-  {
-    "id": 23,
-    "nguon": "Facebook Reel",
-    "thoi_gian": "2026-12-18 08:54:08",
-    "tieu_de": "Bí mật mà ngay cả bác sĩ cũng không tiết lộ",
-    "noi_dung": "1. Rượu bia: Uống ít - khuôn mặt lão hóa nhanh.\n2. Coca-Cola: Vitamin B12 - loại bỏ hơi thở có mùi vào buổi sáng ngay lập tức.\n3. Tiêu chảy: Vitamin B5 - giúp ổn định lại đường ruột chỉ sau một đêm.\n4. Răng vàng: Kem đánh răng PKER trên Shopee làm sáng trắng răng trong một tuần.\n5. Tóc bạc: Vitamin H (tóc sẽ đen lại mà không cần nhuộm).\n6. Rụng tóc: Dầu gội DIGU trên Shopee (7 ngày tóc mọc nhanh như cỏ dại).",
-    "link_reel": "https://www.facebook.com/reel/2470403317107450/",
-    "anh": "0023_d81d42ea.jpg"
-  },
-  {
-    "id": 24,
+    "id": 8,
     "nguon": "Facebook Reel",
     "thoi_gian": "2026-12-18 08:57:23",
     "tieu_de": "Bí mật không bao giờ nói với ai cho đến cuối đời",
@@ -253,7 +189,7 @@ const list = document.getElementById('list');
 const q = document.getElementById('q');
 function esc(s){ return (s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function render(items){
-  if(!items.length){ list.innerHTML = '<p style="text-align:center;color:#9aa0a6">Không có kết quả.</p>'; return; }
+  if(!items.length){ list.innerHTML = '<p style="text-align:center;color:#9aa3b2;font-size:20px">Không có kết quả.</p>'; return; }
   list.innerHTML = items.map(r => {
     const has = ((r.noi_dung||'').trim() || (r.tieu_de||'').trim());
     const title = r.tieu_de ? `<div class="title">${esc(r.tieu_de)}</div>` : '';
