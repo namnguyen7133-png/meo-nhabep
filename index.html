@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mẹo nhà bếp — meo-nhabep</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --muted: #9da7b3;
+      --accent: #58a6ff;
+      --ok: #3fb950;
+      --err: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    button {
+      background: var(--accent);
+      color: #06101c;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .status {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ok);
+    }
+    .status.err { color: var(--err); }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      font-weight: 700;
+    }
+    .item:first-child { border-top: 0; padding-top: 0; }
+    .sub {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MẸO NHÀ BẾP</h1>
+    <button id="btnReload" type="button">Tải lại dữ liệu</button>
+  </header>
+
+  <div class="grid">
+    <section>
+      <h2>meo_nhabep.json</h2>
+      <div id="jsonStatus" class="status">Đang tải...</div>
+      <div id="jsonView"></div>
+    </section>
+
+    <section>
+      <h2>meo_nhabep.txt</h2>
+      <div id="txtStatus" class="status">Đang tải...</div>
+      <pre id="txtView"></pre>
+    </section>
+  </div>
+
+  <script>
+    function renderJsonNode(data, container) {
+      container.innerHTML = "";
+      if (Array.isArray(data)) {
+        data.forEach((entry, idx) => {
+          const div = document.createElement("div");
+          div.className = "item";
+          if (typeof entry === "object" && entry !== null) {
+            const title = entry.tieu_de || entry.title || entry.ten || `Mục ${idx + 1}`;
+            const detail = entry.noi_dung || entry.content || entry.mo_ta || JSON.stringify(entry);
+            div.innerHTML = `<div>${escapeHtml(String(title))}</div><div class="sub">${escapeHtml(String(detail))}</div>`;
+          } else {
+            div.textContent = String(entry);
+          }
+          container.appendChild(div);
+        });
+        return;
+      }
+      if (typeof data === "object" && data !== null) {
+        Object.entries(data).forEach(([k, v]) => {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `<div>${escapeHtml(k)}</div><div class="sub">${escapeHtml(typeof v === "string" ? v : JSON.stringify(v, null, 2))}</div>`;
+          container.appendChild(div);
+        });
+        return;
+      }
+      container.textContent = String(data);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function loadAllFiles() {
+      const ts = Date.now();
+      const jsonStatus = document.getElementById("jsonStatus");
+      const jsonView = document.getElementById("jsonView");
+      const txtStatus = document.getElementById("txtStatus");
+      const txtView = document.getElementById("txtView");
+
+      // 1. Đọc meo_nhabep.json
+      try {
+        const resJson = await fetch(`./meo_nhabep.json?v=${ts}`, { cache: "no-store" });
+        if (!resJson.ok) throw new Error(`HTTP ${resJson.status}`);
+        const dataJson = await resJson.json();
+        renderJsonNode(dataJson, jsonView);
+        jsonStatus.className = "status";
+        jsonStatus.textContent = `Đã tải xong (${new Date().toLocaleTimeString("vi-VN")})`;
+      } catch (err) {
+        jsonStatus.className = "status err";
+        jsonStatus.textContent = `Lỗi đọc meo_nhabep.json: ${err.message}`;
+      }
+
+      // 2. Đọc meo_nhabep.txt
+      try {
+        const resTxt = await fetch(`./meo_nhabep.txt?v=${ts}`, { cache: "no-store" });
+        if (!resTxt.ok) throw new Error(`HTTP ${resTxt.status}`);
+        const dataTxt = await resTxt.text();
+        txtView.textContent = dataTxt;
+        txtStatus.className = "status";
+        txtStatus.textContent = `Đã tải xong (${new Date().toLocaleTimeString("vi-VN")})`;
+      } catch (err) {
+        txtStatus.className = "status err";
+        txtStatus.textContent = `Lỗi đọc meo_nhabep.txt: ${err.message}`;
+      }
+    }
+
+    document.getElementById("btnReload").addEventListener("click", loadAllFiles);
+    window.addEventListener("DOMContentLoaded", loadAllFiles);
+  </script>
+</body>
+</html>
