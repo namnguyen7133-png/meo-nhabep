@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hub Quay Vong An Uong & Tra</title>
+<style>
+body { background:#0f172a; color:#f8fafc; font-family:Segoe UI,Arial,sans-serif; margin:0; padding:24px; }
+.bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:20px; }
+button, a.btn { background:#1e293b; color:#fff; border:2px solid #38bdf8; padding:12px 18px; font-size:20px; font-weight:700; border-radius:8px; text-decoration:none; cursor:pointer; }
+.info { font-size:22px; font-weight:700; color:#fde047; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:10px; }
+.item { display:block; background:#1e293b; color:#e2e8f0; padding:12px 14px; border-radius:6px; text-decoration:none; font-size:18px; font-weight:600; border-left:5px solid #22c55e; }
+.item.active { background:#14532d; border-left-color:#fde047; color:#fff; }
+</style>
+</head>
+<body>
+<div class="bar">
+<span class="info" id="status">Dang tai...</span>
+<button onclick="go(idx-1)">&lt; Truoc</button>
+<button onclick="go(idx+1)">Tiep &gt;</button>
+<a class="btn" id="openDirect">Mo trang hien tai</a>
+</div>
+<div class="grid" id="list"></div>
+<script>
+const LINKS = [{"href":"file:///D:/meo_nhabep/html_gom/an_uong_6_hanh.html","title":"an_uong_6_hanh.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/an_uong_bo_phan.html","title":"an_uong_bo_phan.html"},{"href":"file:///D:/meo_nhabep/html_gom/an-uong-am-lich.html","title":"an-uong-am-lich.html"},{"href":"file:///D:/meo_nhabep/html_gom/an-uong-can-chi.html","title":"an-uong-can-chi.html"},{"href":"file:///D:/meo_nhabep/html_gom/auongn360.html","title":"auongn360.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-10.html","title":"mon-an-10.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-13.html","title":"mon-an-13.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-16.html","title":"mon-an-16.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-19.html","title":"mon-an-19.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-22.html","title":"mon-an-22.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-25.html","title":"mon-an-25.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-27.html","title":"mon-an-27.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-30.html","title":"mon-an-30.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-33.html","title":"mon-an-33.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-36.html","title":"mon-an-36.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-4.html","title":"mon-an-4.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-6.html","title":"mon-an-6.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-1.html","title":"mon-an-chua-benh-1.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-10.html","title":"mon-an-chua-benh-10.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-11.html","title":"mon-an-chua-benh-11.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-12.html","title":"mon-an-chua-benh-12.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-13.html","title":"mon-an-chua-benh-13.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-14.html","title":"mon-an-chua-benh-14.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-15.html","title":"mon-an-chua-benh-15.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-2.html","title":"mon-an-chua-benh-2.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-3.html","title":"mon-an-chua-benh-3.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-4.html","title":"mon-an-chua-benh-4.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-5.html","title":"mon-an-chua-benh-5.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-6.html","title":"mon-an-chua-benh-6.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-7.html","title":"mon-an-chua-benh-7.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-8.html","title":"mon-an-chua-benh-8.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/mon-an-chua-benh-9.html","title":"mon-an-chua-benh-9.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/ngu-hanh-an-uong.html","title":"ngu-hanh-an-uong.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc_don.html","title":"thuc_don.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc_don_can_bang.html","title":"thuc_don_can_bang.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc_don_dong_y_2.html","title":"thuc_don_dong_y_2.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc_don_dong_y_3.html","title":"thuc_don_dong_y_3.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc_don_nguoi_linh.html","title":"thuc_don_nguoi_linh.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc_don_nguoi_linh_2.html","title":"thuc_don_nguoi_linh_2.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc_don_nguoi_linh_3.html","title":"thuc_don_nguoi_linh_3.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thucdon_dong_y_1.html","title":"thucdon_dong_y_1.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc-don-cho-doi-truong.html","title":"thuc-don-cho-doi-truong.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc-don-cho-lai-xe-o-to.html","title":"thuc-don-cho-lai-xe-o-to.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc-don-cho-phi-cong.html","title":"thuc-don-cho-phi-cong.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc-don-lai-tau-cano.html","title":"thuc-don-lai-tau-cano.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc-don-nguoi-linh.html","title":"thuc-don-nguoi-linh.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc-don-xe-may.html","title":"thuc-don-xe-may.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/thuc-don-xem-chieu.html","title":"thuc-don-xem-chieu.html"},{"href":"file:///D:/REPO_THEO_CHU_DE/01_THUC_PHAM_DINH_DUONG/tiet-khi-mon-an.html","title":"tiet-khi-mon-an.html"},{"href":"file:///D:/meo_nhabep/html_gom/xref-QUAN_LY_BEP_THAN.html","title":"xref-QUAN_LY_BEP_THAN.html"}];
+const params = new URLSearchParams(location.search);
+const mode = params.get("mode") || "meal";
+const slot = parseInt(params.get("slot") || "1", 10);
+const noRedir = params.get("noredir") === "1";
+const key = "mealrot_cursor_" + mode;
+
+let idx = (params.get("slot") && Number.isFinite(slot) && slot > 0)
+? (slot - 1) % LINKS.length
+: ((parseInt(localStorage.getItem(key) || "-1", 10) + 1) % LINKS.length);
+localStorage.setItem(key, String(idx));
+
+function render() {
+const cur = LINKS[idx];
+document.getElementById("status").textContent = (mode === "tea" ? "[TRA 15:50] " : "[AN UONG] ") + "Khe " + slot + " | " + (idx+1) + "/" + LINKS.length + ": " + cur.title;
+document.getElementById("openDirect").href = cur.href;
+const box = document.getElementById("list");
+box.innerHTML = "";
+LINKS.forEach((it, i) => {
+const el = document.createElement("a");
+el.className = "item" + (i === idx ? " active" : "");
+el.href = it.href;
+el.textContent = (i+1) + ". " + it.title;
+box.appendChild(el);
+});
+if (!noRedir) location.replace(cur.href);
+}
+function go(n) { idx = (n + LINKS.length) % LINKS.length; localStorage.setItem(key, String(idx)); render(); }
+render();
+</script>
+</body>
+</html>
