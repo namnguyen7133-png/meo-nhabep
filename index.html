@@ -1,195 +1,149 @@
-<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mẹo nhà bếp — meo-nhabep</title>
-  <style>
-    :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #f0f6fc;
-      --muted: #9da7b3;
-      --accent: #58a6ff;
-      --ok: #3fb950;
-      --err: #f85149;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 18px;
-      line-height: 1.55;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 14px;
-      margin-bottom: 20px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 800;
-    }
-    button {
-      background: var(--accent);
-      color: #06101c;
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
-    }
-    section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    h2 {
-      margin: 0 0 12px;
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--accent);
-    }
-    .status {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--ok);
-    }
-    .status.err { color: var(--err); }
-    pre {
-      margin: 0;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .item {
-      border-top: 1px solid var(--border);
-      padding: 10px 0;
-      font-weight: 700;
-    }
-    .item:first-child { border-top: 0; padding-top: 0; }
-    .sub {
-      color: var(--muted);
-      font-size: 15px;
-      font-weight: 600;
-      margin-top: 4px;
-    }
-  </style>
-</head>
+<head><meta charset="utf-8"><title>Index Sach - meo_nhabep</title></head>
 <body>
-  <header>
-    <h1>MẸO NHÀ BẾP</h1>
-    <button id="btnReload" type="button">Tải lại dữ liệu</button>
-  </header>
-
-  <div class="grid">
-    <section>
-      <h2>meo_nhabep.json</h2>
-      <div id="jsonStatus" class="status">Đang tải...</div>
-      <div id="jsonView"></div>
-    </section>
-
-    <section>
-      <h2>meo_nhabep.txt</h2>
-      <div id="txtStatus" class="status">Đang tải...</div>
-      <pre id="txtView"></pre>
-    </section>
-  </div>
-
-  <script>
-    function renderJsonNode(data, container) {
-      container.innerHTML = "";
-      if (Array.isArray(data)) {
-        data.forEach((entry, idx) => {
-          const div = document.createElement("div");
-          div.className = "item";
-          if (typeof entry === "object" && entry !== null) {
-            const title = entry.tieu_de || entry.title || entry.ten || `Mục ${idx + 1}`;
-            const detail = entry.noi_dung || entry.content || entry.mo_ta || JSON.stringify(entry);
-            div.innerHTML = `<div>${escapeHtml(String(title))}</div><div class="sub">${escapeHtml(String(detail))}</div>`;
-          } else {
-            div.textContent = String(entry);
-          }
-          container.appendChild(div);
-        });
-        return;
-      }
-      if (typeof data === "object" && data !== null) {
-        Object.entries(data).forEach(([k, v]) => {
-          const div = document.createElement("div");
-          div.className = "item";
-          div.innerHTML = `<div>${escapeHtml(k)}</div><div class="sub">${escapeHtml(typeof v === "string" ? v : JSON.stringify(v, null, 2))}</div>`;
-          container.appendChild(div);
-        });
-        return;
-      }
-      container.textContent = String(data);
-    }
-
-    function escapeHtml(str) {
-      return str
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    async function loadAllFiles() {
-      const ts = Date.now();
-      const jsonStatus = document.getElementById("jsonStatus");
-      const jsonView = document.getElementById("jsonView");
-      const txtStatus = document.getElementById("txtStatus");
-      const txtView = document.getElementById("txtView");
-
-      // 1. Đọc meo_nhabep.json
-      try {
-        const resJson = await fetch(`./meo_nhabep.json?v=${ts}`, { cache: "no-store" });
-        if (!resJson.ok) throw new Error(`HTTP ${resJson.status}`);
-        const dataJson = await resJson.json();
-        renderJsonNode(dataJson, jsonView);
-        jsonStatus.className = "status";
-        jsonStatus.textContent = `Đã tải xong (${new Date().toLocaleTimeString("vi-VN")})`;
-      } catch (err) {
-        jsonStatus.className = "status err";
-        jsonStatus.textContent = `Lỗi đọc meo_nhabep.json: ${err.message}`;
-      }
-
-      // 2. Đọc meo_nhabep.txt
-      try {
-        const resTxt = await fetch(`./meo_nhabep.txt?v=${ts}`, { cache: "no-store" });
-        if (!resTxt.ok) throw new Error(`HTTP ${resTxt.status}`);
-        const dataTxt = await resTxt.text();
-        txtView.textContent = dataTxt;
-        txtStatus.className = "status";
-        txtStatus.textContent = `Đã tải xong (${new Date().toLocaleTimeString("vi-VN")})`;
-      } catch (err) {
-        txtStatus.className = "status err";
-        txtStatus.textContent = `Lỗi đọc meo_nhabep.txt: ${err.message}`;
-      }
-    }
-
-    document.getElementById("btnReload").addEventListener("click", loadAllFiles);
-    window.addEventListener("DOMContentLoaded", loadAllFiles);
-  </script>
+<h3>Danh sach HTML sach (140 tep - khong xoa tep cu tren GitHub)</h3>
+<ul>
+<li><a href="bookmark_reel.html">bookmark_reel.html</a></li>
+<li><a href="day_chuyen.html">day_chuyen.html</a></li>
+<li><a href="gom_bookmark.html">gom_bookmark.html</a></li>
+<li><a href="html_gom/_reel_99link_20261218_194009.html">html_gom/_reel_99link_20261218_194009.html</a></li>
+<li><a href="html_gom/750-gio-xe-1-5-em.html">html_gom/750-gio-xe-1-5-em.html</a></li>
+<li><a href="html_gom/751-gio-xe-5-10-sang.html">html_gom/751-gio-xe-5-10-sang.html</a></li>
+<li><a href="html_gom/752-gio-xe-10-15-trua.html">html_gom/752-gio-xe-10-15-trua.html</a></li>
+<li><a href="html_gom/753-gio-xe-15-20-chieu.html">html_gom/753-gio-xe-15-20-chieu.html</a></li>
+<li><a href="html_gom/754-gio-xe-20-25-toi.html">html_gom/754-gio-xe-20-25-toi.html</a></li>
+<li><a href="html_gom/affiliate_marketing.html">html_gom/affiliate_marketing.html</a></li>
+<li><a href="html_gom/an_uong_6_hanh.html">html_gom/an_uong_6_hanh.html</a></li>
+<li><a href="html_gom/an-benh-tri.html">html_gom/an-benh-tri.html</a></li>
+<li><a href="html_gom/a-nhap-benh-theo-ngay-gio.html">html_gom/a-nhap-benh-theo-ngay-gio.html</a></li>
+<li><a href="html_gom/an-uong-am-lich.html">html_gom/an-uong-am-lich.html</a></li>
+<li><a href="html_gom/an-uong-can-chi.html">html_gom/an-uong-can-chi.html</a></li>
+<li><a href="html_gom/ap_dung_bai_toan_dem_nguoi_lam_nha.html">html_gom/ap_dung_bai_toan_dem_nguoi_lam_nha.html</a></li>
+<li><a href="html_gom/auongn360.html">html_gom/auongn360.html</a></li>
+<li><a href="html_gom/ban-co.html">html_gom/ban-co.html</a></li>
+<li><a href="html_gom/banco90tuongruiro.html">html_gom/banco90tuongruiro.html</a></li>
+<li><a href="html_gom/bang_du_sinh_trai_gai.html">html_gom/bang_du_sinh_trai_gai.html</a></li>
+<li><a href="html_gom/bangsinhtraigai.html">html_gom/bangsinhtraigai.html</a></li>
+<li><a href="html_gom/bao_cao_game.html">html_gom/bao_cao_game.html</a></li>
+<li><a href="html_gom/bao_cao_hoc_tap.html">html_gom/bao_cao_hoc_tap.html</a></li>
+<li><a href="html_gom/cac_ai_manh_me_cho_cong_viec.html">html_gom/cac_ai_manh_me_cho_cong_viec.html</a></li>
+<li><a href="html_gom/cach_binh_phuong_so_chu_so.html">html_gom/cach_binh_phuong_so_chu_so.html</a></li>
+<li><a href="html_gom/cach_tinh_cho_ban_shoppe_khong_lo.html">html_gom/cach_tinh_cho_ban_shoppe_khong_lo.html</a></li>
+<li><a href="html_gom/cach_tinh_gia_ban_banh.html">html_gom/cach_tinh_gia_ban_banh.html</a></li>
+<li><a href="html_gom/cach_tinh_gia_ban_tap_hoa.html">html_gom/cach_tinh_gia_ban_tap_hoa.html</a></li>
+<li><a href="html_gom/cach_tinh_gia_von_mon_an_nha_hang.html">html_gom/cach_tinh_gia_von_mon_an_nha_hang.html</a></li>
+<li><a href="html_gom/cach_tinh_hoa_von_nhieu_mat_hang.html">html_gom/cach_tinh_hoa_von_nhieu_mat_hang.html</a></li>
+<li><a href="html_gom/cach_tinh_ngoai_cho.html">html_gom/cach_tinh_ngoai_cho.html</a></li>
+<li><a href="html_gom/cach_tinh_nham_nhanh.html">html_gom/cach_tinh_nham_nhanh.html</a></li>
+<li><a href="html_gom/cach-lam-affliate.html">html_gom/cach-lam-affliate.html</a></li>
+<li><a href="html_gom/cachthoatvongchuot.html">html_gom/cachthoatvongchuot.html</a></li>
+<li><a href="html_gom/Caibalo.html">html_gom/Caibalo.html</a></li>
+<li><a href="html_gom/cam-xuc-1.html">html_gom/cam-xuc-1.html</a></li>
+<li><a href="html_gom/canh-bao-rui-ro.html">html_gom/canh-bao-rui-ro.html</a></li>
+<li><a href="html_gom/cap-thuc-pham-ky-nhau.html">html_gom/cap-thuc-pham-ky-nhau.html</a></li>
+<li><a href="html_gom/cau_bay_tien_bac_cu_diem_tinh_ma_hanh_dong.html">html_gom/cau_bay_tien_bac_cu_diem_tinh_ma_hanh_dong.html</a></li>
+<li><a href="html_gom/CAUHOITRUOCKHIXAYNHA.html">html_gom/CAUHOITRUOCKHIXAYNHA.html</a></li>
+<li><a href="html_gom/CAUHOITRUOCKHIXAYNHAGEMINI.html">html_gom/CAUHOITRUOCKHIXAYNHAGEMINI.html</a></li>
+<li><a href="html_gom/CAUHOITRUOCKHIXAYNHAGROK.html">html_gom/CAUHOITRUOCKHIXAYNHAGROK.html</a></li>
+<li><a href="html_gom/chay-cho-an-uong.html">html_gom/chay-cho-an-uong.html</a></li>
+<li><a href="html_gom/che-o-an-it-benh-tat.html">html_gom/che-o-an-it-benh-tat.html</a></li>
+<li><a href="html_gom/chon-mat-hang-tiep-thi.html">html_gom/chon-mat-hang-tiep-thi.html</a></li>
+<li><a href="html_gom/chon-mau-trang-phuc.html">html_gom/chon-mau-trang-phuc.html</a></li>
+<li><a href="html_gom/chon-mau-xe-deep.html">html_gom/chon-mau-xe-deep.html</a></li>
+<li><a href="html_gom/chon-mau-xe-gem.html">html_gom/chon-mau-xe-gem.html</a></li>
+<li><a href="html_gom/chon-mau-xe-grok.html">html_gom/chon-mau-xe-grok.html</a></li>
+<li><a href="html_gom/chon-mau-xe-may-ien.html">html_gom/chon-mau-xe-may-ien.html</a></li>
+<li><a href="html_gom/co_hum.html">html_gom/co_hum.html</a></li>
+<li><a href="html_gom/co_quan_su.html">html_gom/co_quan_su.html</a></li>
+<li><a href="html_gom/co_tu_lenh.html">html_gom/co_tu_lenh.html</a></li>
+<li><a href="html_gom/COTUONG.html">html_gom/COTUONG.html</a></li>
+<li><a href="html_gom/covayruiro.html">html_gom/covayruiro.html</a></li>
+<li><a href="html_gom/cung-hoang-ao-va-nghe.html">html_gom/cung-hoang-ao-va-nghe.html</a></li>
+<li><a href="html_gom/dang_bai.html">html_gom/dang_bai.html</a></li>
+<li><a href="html_gom/ding_luong_an_mot_bua.html">html_gom/ding_luong_an_mot_bua.html</a></li>
+<li><a href="html_gom/do_thi_cuoc_doi_thang.html">html_gom/do_thi_cuoc_doi_thang.html</a></li>
+<li><a href="html_gom/dong_ho_chuong.html">html_gom/dong_ho_chuong.html</a></li>
+<li><a href="html_gom/dothicuocdoi.html">html_gom/dothicuocdoi.html</a></li>
+<li><a href="html_gom/do-thi-cuoc-doi-quy.html">html_gom/do-thi-cuoc-doi-quy.html</a></li>
+<li><a href="html_gom/dothicuocdoithangtuanngay.html">html_gom/dothicuocdoithangtuanngay.html</a></li>
+<li><a href="html_gom/dung-ien-thoai-lam.html">html_gom/dung-ien-thoai-lam.html</a></li>
+<li><a href="html_gom/dung-ien-thoai-lam_2.html">html_gom/dung-ien-thoai-lam_2.html</a></li>
+<li><a href="html_gom/financial_principles_app.html">html_gom/financial_principles_app.html</a></li>
+<li><a href="html_gom/game.html">html_gom/game.html</a></li>
+<li><a href="html_gom/game_2.html">html_gom/game_2.html</a></li>
+<li><a href="html_gom/game_3.html">html_gom/game_3.html</a></li>
+<li><a href="html_gom/game_4.html">html_gom/game_4.html</a></li>
+<li><a href="html_gom/game_5.html">html_gom/game_5.html</a></li>
+<li><a href="html_gom/game_6.html">html_gom/game_6.html</a></li>
+<li><a href="html_gom/game_trex.html">html_gom/game_trex.html</a></li>
+<li><a href="html_gom/game-danh-sach-15-phan.html">html_gom/game-danh-sach-15-phan.html</a></li>
+<li><a href="html_gom/ghep_chu.html">html_gom/ghep_chu.html</a></li>
+<li><a href="html_gom/ghep_chu_nang_cao.html">html_gom/ghep_chu_nang_cao.html</a></li>
+<li><a href="html_gom/ghep-danh-sach-tim-can-chi.html">html_gom/ghep-danh-sach-tim-can-chi.html</a></li>
+<li><a href="html_gom/ghep-danh-sach-va-can-chi.html">html_gom/ghep-danh-sach-va-can-chi.html</a></li>
+<li><a href="html_gom/gioi-thieu-chat-gpt.html">html_gom/gioi-thieu-chat-gpt.html</a></li>
+<li><a href="html_gom/gioi-thieu-ve-grok.html">html_gom/gioi-thieu-ve-grok.html</a></li>
+<li><a href="html_gom/gio-i-xe-boi-bay-chieu.html">html_gom/gio-i-xe-boi-bay-chieu.html</a></li>
+<li><a href="html_gom/gio-i-xe-boi-bay-em.html">html_gom/gio-i-xe-boi-bay-em.html</a></li>
+<li><a href="html_gom/gio-i-xe-boi-bay-sang.html">html_gom/gio-i-xe-boi-bay-sang.html</a></li>
+<li><a href="html_gom/gio-i-xe-boi-bay-toi.html">html_gom/gio-i-xe-boi-bay-toi.html</a></li>
+<li><a href="html_gom/gio-i-xe-boi-bay-trua.html">html_gom/gio-i-xe-boi-bay-trua.html</a></li>
+<li><a href="html_gom/gio-la-cq-noitang.html">html_gom/gio-la-cq-noitang.html</a></li>
+<li><a href="html_gom/gio-ngay-choi.html">html_gom/gio-ngay-choi.html</a></li>
+<li><a href="html_gom/gio-xe-10-15-trua.html">html_gom/gio-xe-10-15-trua.html</a></li>
+<li><a href="html_gom/gio-xe-15-20-chieu.html">html_gom/gio-xe-15-20-chieu.html</a></li>
+<li><a href="html_gom/gio-xe-1-5-em.html">html_gom/gio-xe-1-5-em.html</a></li>
+<li><a href="html_gom/gio-xe-20-25-toi.html">html_gom/gio-xe-20-25-toi.html</a></li>
+<li><a href="html_gom/gio-xe-5-10-sang.html">html_gom/gio-xe-5-10-sang.html</a></li>
+<li><a href="html_gom/goi_y_mau_yuong_phan.html">html_gom/goi_y_mau_yuong_phan.html</a></li>
+<li><a href="html_gom/h_th_ng_i_u_ph_i_t_nh_to_n_thuongluu_dark_mode.html">html_gom/h_th_ng_i_u_ph_i_t_nh_to_n_thuongluu_dark_mode.html</a></li>
+<li><a href="html_gom/hai-ben-cung-thang.html">html_gom/hai-ben-cung-thang.html</a></li>
+<li><a href="html_gom/han_trinh_ai_deepseek.html">html_gom/han_trinh_ai_deepseek.html</a></li>
+<li><a href="html_gom/hanh_trinh.html">html_gom/hanh_trinh.html</a></li>
+<li><a href="html_gom/Hantin_diem_binh.html">html_gom/Hantin_diem_binh.html</a></li>
+<li><a href="html_gom/hen_gio_don_tre.html">html_gom/hen_gio_don_tre.html</a></li>
+<li><a href="html_gom/henhiphan1000chai.html">html_gom/henhiphan1000chai.html</a></li>
+<li><a href="html_gom/hoangdao_tietkhi.html">html_gom/hoangdao_tietkhi.html</a></li>
+<li><a href="html_gom/huong_dan_chat_gpt_game.html">html_gom/huong_dan_chat_gpt_game.html</a></li>
+<li><a href="html_gom/huong_dan_deepseek.html">html_gom/huong_dan_deepseek.html</a></li>
+<li><a href="html_gom/huong_dan_gemini.html">html_gom/huong_dan_gemini.html</a></li>
+<li><a href="html_gom/huong_dan_grok.html">html_gom/huong_dan_grok.html</a></li>
+<li><a href="html_gom/huong-dan-chon-sp.html">html_gom/huong-dan-chon-sp.html</a></li>
+<li><a href="html_gom/huong-dan-lam-affliate-shoppe.html">html_gom/huong-dan-lam-affliate-shoppe.html</a></li>
+<li><a href="html_gom/index_1.html">html_gom/index_1.html</a></li>
+<li><a href="html_gom/index_2.html">html_gom/index_2.html</a></li>
+<li><a href="html_gom/index_3.html">html_gom/index_3.html</a></li>
+<li><a href="html_gom/index_4.html">html_gom/index_4.html</a></li>
+<li><a href="html_gom/ke-hoach-thang.html">html_gom/ke-hoach-thang.html</a></li>
+<li><a href="html_gom/ket-hop-ai-grok.html">html_gom/ket-hop-ai-grok.html</a></li>
+<li><a href="html_gom/LAM_KENH_PHIM_Chatgpt.html">html_gom/LAM_KENH_PHIM_Chatgpt.html</a></li>
+<li><a href="html_gom/Loc_Du_Lieu.html">html_gom/Loc_Du_Lieu.html</a></li>
+<li><a href="html_gom/ThuatToanCuocSong.html">html_gom/ThuatToanCuocSong.html</a></li>
+<li><a href="html_gom/TINH_GIO_DUN_NUOC_CHATGPT.html">html_gom/TINH_GIO_DUN_NUOC_CHATGPT.html</a></li>
+<li><a href="html_gom/TINH_GIO_DUN_NUOC_GEMINI.html">html_gom/TINH_GIO_DUN_NUOC_GEMINI.html</a></li>
+<li><a href="html_gom/TINH_GIO_DUN_NUOC_GROK.html">html_gom/TINH_GIO_DUN_NUOC_GROK.html</a></li>
+<li><a href="html_gom/TINHGIAXAYNHADEEP.html">html_gom/TINHGIAXAYNHADEEP.html</a></li>
+<li><a href="html_gom/TINHGIAXAYNHAGEMINI.html">html_gom/TINHGIAXAYNHAGEMINI.html</a></li>
+<li><a href="html_gom/TINHGIAXAYNHAGROK.html">html_gom/TINHGIAXAYNHAGROK.html</a></li>
+<li><a href="html_gom/TOANCAOCAP.html">html_gom/TOANCAOCAP.html</a></li>
+<li><a href="html_gom/TOANCAOCAPDEEPSEEK.html">html_gom/TOANCAOCAPDEEPSEEK.html</a></li>
+<li><a href="html_gom/TOANCAOCAPGEMINI.html">html_gom/TOANCAOCAPGEMINI.html</a></li>
+<li><a href="html_gom/TOANCAOCAPGROK.html">html_gom/TOANCAOCAPGROK.html</a></li>
+<li><a href="html_gom/Tra_Cuu_AM.html">html_gom/Tra_Cuu_AM.html</a></li>
+<li><a href="html_gom/Tra_Cuu_DUONG.html">html_gom/Tra_Cuu_DUONG.html</a></li>
+<li><a href="html_gom/TUTIMTHUATTOANPHUHOP.html">html_gom/TUTIMTHUATTOANPHUHOP.html</a></li>
+<li><a href="html_gom/web_1_1.html">html_gom/web_1_1.html</a></li>
+<li><a href="html_gom/web_2_1.html">html_gom/web_2_1.html</a></li>
+<li><a href="html_gom/web_3_1.html">html_gom/web_3_1.html</a></li>
+<li><a href="html_gom/web_4_1.html">html_gom/web_4_1.html</a></li>
+<li><a href="html_gom/xref-QUAN_LY_BEP_THAN.html">html_gom/xref-QUAN_LY_BEP_THAN.html</a></li>
+<li><a href="hub_quay_vong.html">hub_quay_vong.html</a></li>
+<li><a href="huong_dan.html">huong_dan.html</a></li>
+<li><a href="HUONG_DAN_TO.html">HUONG_DAN_TO.html</a></li>
+<li><a href="meo_nhabep.html">meo_nhabep.html</a></li>
+<li><a href="Sổ_Tay_Dinh_Dưỡng_2.html">Sổ_Tay_Dinh_Dưỡng_2.html</a></li>
+<li><a href="So_Tay_Dinh_Duong_2_4.html">So_Tay_Dinh_Duong_2_4.html</a></li>
+</ul>
 </body>
 </html>
