@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Trai Nghiem GPT</title>
+<style>
+body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px;}
+h1 { text-align: center; }
+.task { background: white; margin: 10px 0; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+button { padding: 6px 12px; margin-top: 6px; cursor: pointer; border-radius: 6px; border: none;}
+.done { background: #4caf50; color: white; }
+.notdone { background: #ccc; color: black; }
+#progress { margin: 20px 0; font-weight: bold;}
+</style>
+</head>
+<body>
+
+<!-- JSON_DOC_REGISTRY_START -->
+<style>
+  .jd-reg-box{background:#0c4a6e;border:2px solid #38bdf8;border-radius:10px;padding:12px 14px;margin:12px 0;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0;line-height:1.5}
+  .jd-reg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .jd-reg-box code{background:#020617;color:#fde047;padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .jd-reg-btn{background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .jd-reg-btn:hover{background:#0284c7}
+  .jd-reg-note{width:100%;min-height:54px;margin-top:6px;background:#020617;color:#fde047;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:13px}
+</style>
+<div class="jd-reg-box" id="jdRegBox">
+  <div class="jd-reg-head">
+    <b>Sổ ghi nơi nhập/xuất JSON &amp; tài liệu liên quan</b>
+    <div>
+      <button type="button" class="jd-reg-btn" id="jdCopyPath">Copy đường dẫn</button>
+      <button type="button" class="jd-reg-btn" id="jdExportNote">Xuất ghi chú JSON</button>
+      <button type="button" class="jd-reg-btn" id="jdToggleBody">Thu gọn</button>
+    </div>
+  </div>
+  <div id="jdRegBody">
+    <div>HTML hiện tại: <code id="jdHtmlPath"></code></div>
+    <div>Thư mục JSON/Tài liệu: <code id="jdDirPath"></code></div>
+    <div>JSON cùng thư mục: <span id="jdJsonList"></span></div>
+    <div>Tài liệu cùng thư mục: <span id="jdDocList"></span></div>
+    <textarea class="jd-reg-note" id="jdNoteInput" placeholder="Ghi chú nơi nhập/xuất JSON, tên tệp nguồn, mật khẩu/quy ước... (tự lưu trình duyệt)"></textarea>
+  </div>
+</div>
+<script>
+(() => {
+  const HTML_PATH = "D:\\meo_nhabep\\html_gom\\huong_dan_chat_gpt_game.html";
+  const DIR_PATH  = "D:\\meo_nhabep\\html_gom";
+  const JSON_LIST = [];
+  const DOC_LIST  = [];
+  const STORAGE_KEY = "jd_reg_note:" + HTML_PATH;
+
+  const elHtml = document.getElementById("jdHtmlPath");
+  const elDir  = document.getElementById("jdDirPath");
+  const elJson = document.getElementById("jdJsonList");
+  const elDoc  = document.getElementById("jdDocList");
+  const elNote = document.getElementById("jdNoteInput");
+  const elBody = document.getElementById("jdRegBody");
+
+  if (elHtml) elHtml.textContent = HTML_PATH;
+  if (elDir)  elDir.textContent  = DIR_PATH;
+  if (elJson) elJson.innerHTML   = JSON_LIST.length ? JSON_LIST.map(x => "<code>" + x + "</code>").join(" ") : "<i>Không có</i>";
+  if (elDoc)  elDoc.innerHTML    = DOC_LIST.length  ? DOC_LIST.map(x => "<code>" + x + "</code>").join(" ")  : "<i>Không có</i>";
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && elNote) elNote.value = saved;
+  } catch {}
+
+  elNote?.addEventListener("input", () => {
+    try { localStorage.setItem(STORAGE_KEY, elNote.value); } catch {}
+  });
+
+  document.getElementById("jdCopyPath")?.addEventListener("click", async () => {
+    const text = "HTML: " + HTML_PATH + "\nFolder: " + DIR_PATH + "\nJSON: " + JSON_LIST.join(", ");
+    try { await navigator.clipboard.writeText(text); alert("Đã copy đường dẫn & danh sách JSON."); }
+    catch { prompt("Copy thủ công:", text); }
+  });
+
+  document.getElementById("jdExportNote")?.addEventListener("click", () => {
+    const payload = {
+      html_path: HTML_PATH,
+      folder: DIR_PATH,
+      json_files: JSON_LIST,
+      doc_files: DOC_LIST,
+      note: elNote ? elNote.value : "",
+      exported_at: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ghi_chu_json_" + (HTML_PATH.split(/[\\/]/).pop() || "page") + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("jdToggleBody")?.addEventListener("click", (e) => {
+    const hidden = elBody.style.display === "none";
+    elBody.style.display = hidden ? "block" : "none";
+    e.target.textContent = hidden ? "Thu gọn" : "Mở rộng";
+  });
+})();
+</script>
+<!-- JSON_DOC_REGISTRY_END -->
+<h1>Trai nghiem nhung viec GPT co the giup ban</h1>
+<div id="progress"></div>
+<div id="list"></div>
+
+<script>
+// Cac viec ban co the nho GPT giup
+const tasks = [
+  "Viet email chuyen nghiep",
+  "Tom tat van ban dai thanh ngan gon",
+  "Dich tieng Anh sang tieng Viet hoac nguoc lai",
+  "Viet code HTML/CSS/JS don gian",
+  "Giai thich cac khai niem kho hieu bang vi du doi song",
+  "Len y tuong noi dung cho blog, video, bai viet",
+  "Huong dan lap ke hoach hoc tap hoac lam viec",
+  "Phan tich du lieu, viet bieu do, thong ke co ban",
+  "Tao danh sach kiem tra (checklist) cong viec",
+  "Tu van cach trinh bay CV hoac thu xin viec",
+  "Viet kich ban tro choi hoac mini game",
+  "Goi y cong thuc nau an hoac thuc don",
+  "Huong dan ky nang mem nhu giao tiep, thuyet trinh",
+  "Ho tro tim thong tin nhanh tren internet",
+  "Chinh sua van ban, cau tu, ngu phap",
+  "Tao cac mau bang bieu, template",
+  "Tu van y tuong marketing hoac affiliate",
+  "Viet loi giai thich hai huoc cho cac tinh huong",
+  "Lap ke hoach du an theo tuan hoac thang",
+  "Huong dan cac thu thuat tren Excel, Word, Google Docs"
+];
+
+let state = JSON.parse(localStorage.getItem("tasksState") || "{}");
+
+function save() {
+  localStorage.setItem("tasksState", JSON.stringify(state));
+}
+
+function render() {
+  let html = "";
+  let doneCount = 0;
+  tasks.forEach((t, idx) => {
+    const done = state[idx];
+    if(done) doneCount++;
+    html += `<div class="task">
+      <strong>${idx+1}. ${t}</strong><br>
+      <em>${done ? "da hoan thanh – GPT da giup ban xong!" : "Chua lam – nhan nut de thu GPT giup"}</em><br>
+      <button class="${done ? "done" : "notdone"}" onclick="toggle(${idx})">
+        ${done ? "Hoan tac" : "danh dau hoan thanh"}
+      </button>
+    </div>`;
+  });
+  document.getElementById("list").innerHTML = html;
+  document.getElementById("progress").innerText = `Tien do: ${doneCount} / ${tasks.length} nhiem vu`;
+}
+
+function toggle(idx) {
+  state[idx] = !state[idx];
+  save();
+  render();
+}
+
+// render lan dau
+render();
+</script>
+
+<script>
+window.onload = function() {
+    setTimeout(() => {
+        // Tu bam nut tinh toan
+        const btn = document.querySelector('button') || document.querySelector('.btn-primary');
+        if(btn) btn.click();
+        
+        setTimeout(() => {
+            const text = document.body.innerText;
+            const dacBiet = ["307", "14", "41", "27", "72", "627", "168"];
+            let found = dacBiet.filter(s => text.includes("so " + s) || text.includes("Ket qua " + s));
+
+            if (found.length > 0) {
+                fetch('https://api.pushbullet.com/v2/pushes', {
+                    method: 'POST',
+                    headers: { 'Access-Token': 'o.dvjnPqSpLbPFkvPFAQEx9lvHjDQyhfJ2', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: 'note',
+                        title: '⚠ BAO dONG: ' + document.title,
+                        body: 'Thay so: ' + found.join(", ")
+                    })
+                });
+            }
+        }, 5000);
+    }, 2000);
+};
+</script>
+</body>
+</html>

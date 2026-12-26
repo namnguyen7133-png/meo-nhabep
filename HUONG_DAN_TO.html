@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hướng dẫn lấy Reel → HTML</title>
+<style>
+  body { font-family: system-ui, Arial; background:#0f172a; color:#e2e8f0; margin:0; padding:2rem; font-size:24px; line-height:1.8; }
+  h1 { font-size:40px; color:#4ade80; }
+  h2 { font-size:30px; color:#38bdf8; margin-top:2rem; border-bottom:1px solid #334155; padding-bottom:.4rem; }
+  code, pre { background:#020617; color:#fde68a; padding:.2rem .5rem; border-radius:6px; }
+  pre { padding:1rem; overflow-x:auto; font-size:19px; }
+  .box { background:#1e293b; padding:1.2rem 1.5rem; border-radius:12px; margin:1rem 0; border-left:8px solid #4ade80; }
+  .warn { border-left-color:#fb923c; }
+  .info { border-left-color:#38bdf8; }
+  .big { font-size:28px; color:#4ade80; font-weight:bold; text-decoration:none; }
+  .step-num { background:#4ade80; color:#000; padding:.2rem .8rem; border-radius:20px; font-weight:bold; font-size:22px; }
+</style>
+</head>
+<body>
+
+<!-- JSON_DOC_REGISTRY_START -->
+<style>
+  .jd-reg-box{background:#0c4a6e;border:2px solid #38bdf8;border-radius:10px;padding:12px 14px;margin:12px 0;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0;line-height:1.5}
+  .jd-reg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .jd-reg-box code{background:#020617;color:#fde047;padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .jd-reg-btn{background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .jd-reg-btn:hover{background:#0284c7}
+  .jd-reg-note{width:100%;min-height:54px;margin-top:6px;background:#020617;color:#fde047;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:13px}
+</style>
+<div class="jd-reg-box" id="jdRegBox">
+  <div class="jd-reg-head">
+    <b>Sổ ghi nơi nhập/xuất JSON &amp; tài liệu liên quan</b>
+    <div>
+      <button type="button" class="jd-reg-btn" id="jdCopyPath">Copy đường dẫn</button>
+      <button type="button" class="jd-reg-btn" id="jdExportNote">Xuất ghi chú JSON</button>
+      <button type="button" class="jd-reg-btn" id="jdToggleBody">Thu gọn</button>
+    </div>
+  </div>
+  <div id="jdRegBody">
+    <div>HTML hiện tại: <code id="jdHtmlPath"></code></div>
+    <div>Thư mục JSON/Tài liệu: <code id="jdDirPath"></code></div>
+    <div>JSON cùng thư mục: <span id="jdJsonList"></span></div>
+    <div>Tài liệu cùng thư mục: <span id="jdDocList"></span></div>
+    <textarea class="jd-reg-note" id="jdNoteInput" placeholder="Ghi chú nơi nhập/xuất JSON, tên tệp nguồn, mật khẩu/quy ước... (tự lưu trình duyệt)"></textarea>
+  </div>
+</div>
+<script>
+(() => {
+  const HTML_PATH = "D:\\meo_nhabep\\HUONG_DAN_TO.html";
+  const DIR_PATH  = "D:\\meo_nhabep";
+  const JSON_LIST = ["anh_mapping.json","config.json","thanh_tu.json"];
+  const DOC_LIST  = ["01_ma_cosole_lay_bookmark_ve.txt","02_ma_power_shell_chay.txt","18_tab_chon.txt","anh_mapping.json","clipboard_last_run.txt","config.json","da_lay_kenh.txt","edge_html_links.txt","HƯỚNG DẪN TỰ ĐỘNG XỬ LÝ LẠI ẢNH RỖNG.txt","kenh_chua_lay.txt","ket_qua_facebook.csv","meo_nhabep.txt","mo_console_bo_suu_tap.txt","nhat_ky_loi.txt","nhat_ky_reel_vong.txt","power shell chỉ chuyển + chống trùng, chưa gọi.txt","prompt mon an viet dinh duong.txt","quy tắc của máy_làm việc.txt","reel_da_mo.txt","reel_tap_theo.txt","reel_vong.bak_20261219_165459.txt","reel_vong.txt","thanh_tu.json","txt.txt","_fb_reels_tabs_can_quet_tay.txt"];
+  const STORAGE_KEY = "jd_reg_note:" + HTML_PATH;
+
+  const elHtml = document.getElementById("jdHtmlPath");
+  const elDir  = document.getElementById("jdDirPath");
+  const elJson = document.getElementById("jdJsonList");
+  const elDoc  = document.getElementById("jdDocList");
+  const elNote = document.getElementById("jdNoteInput");
+  const elBody = document.getElementById("jdRegBody");
+
+  if (elHtml) elHtml.textContent = HTML_PATH;
+  if (elDir)  elDir.textContent  = DIR_PATH;
+  if (elJson) elJson.innerHTML   = JSON_LIST.length ? JSON_LIST.map(x => "<code>" + x + "</code>").join(" ") : "<i>Không có</i>";
+  if (elDoc)  elDoc.innerHTML    = DOC_LIST.length  ? DOC_LIST.map(x => "<code>" + x + "</code>").join(" ")  : "<i>Không có</i>";
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && elNote) elNote.value = saved;
+  } catch {}
+
+  elNote?.addEventListener("input", () => {
+    try { localStorage.setItem(STORAGE_KEY, elNote.value); } catch {}
+  });
+
+  document.getElementById("jdCopyPath")?.addEventListener("click", async () => {
+    const text = "HTML: " + HTML_PATH + "\nFolder: " + DIR_PATH + "\nJSON: " + JSON_LIST.join(", ");
+    try { await navigator.clipboard.writeText(text); alert("Đã copy đường dẫn & danh sách JSON."); }
+    catch { prompt("Copy thủ công:", text); }
+  });
+
+  document.getElementById("jdExportNote")?.addEventListener("click", () => {
+    const payload = {
+      html_path: HTML_PATH,
+      folder: DIR_PATH,
+      json_files: JSON_LIST,
+      doc_files: DOC_LIST,
+      note: elNote ? elNote.value : "",
+      exported_at: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ghi_chu_json_" + (HTML_PATH.split(/[\\/]/).pop() || "page") + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("jdToggleBody")?.addEventListener("click", (e) => {
+    const hidden = elBody.style.display === "none";
+    elBody.style.display = hidden ? "block" : "none";
+    e.target.textContent = hidden ? "Thu gọn" : "Mở rộng";
+  });
+})();
+</script>
+<!-- JSON_DOC_REGISTRY_END -->
+<h1>📋 Hướng dẫn lấy Reel → HTML (đầy đủ 5 bước)</h1>
+
+<h2><span class="step-num">B1</span> — Kiểm tra link đã có trong kho chưa</h2>
+<div class="box info">
+  <p>Trước khi tải JSON, kiểm tra xem reel này đã có trong 736+ link chưa:</p>
+  <p>1. Bấm vào video reel → thanh địa chỉ có dạng:</p>
+  <code>https://www.facebook.com/reel/1481403970838885</code>
+  <p>2. Copy <b>ID</b> (số sau <code>/reel/</code>)</p>
+  <p>3. Mở PowerShell, chạy:</p>
+<pre>Set-Location D:\meo_nhabep
+$id = "1481403970838885"   # thay bang ID reel cua ban
+$tim = Get-ChildItem *.json | ForEach-Object {
+    if (Select-String -Path $_.FullName -Pattern $id -Quiet) { $_.Name }
+}
+if ($tim) { Write-Host "DA CO trong: $($tim -join ', ')" -ForegroundColor Green }
+else      { Write-Host "CHUA CO — day la link moi, can tai JSON" -ForegroundColor Yellow }</pre>
+  <p><b>Nếu báo ĐÃ CÓ</b> → bỏ qua B2, B3. Không cần làm gì thêm.</p>
+  <p><b>Nếu báo CHƯA CÓ</b> → làm tiếp B2.</p>
+</div>
+
+<h2><span class="step-num">B2</span> — Lấy JSON bằng F12 Console</h2>
+<div class="box">
+  <p>Trên trang reel vừa mở, nhấn <b>F12</b> → chọn tab <b>Console</b>.</p>
+  <p>Dán đoạn mã dưới đây rồi Enter:</p>
+<pre>(function(){
+  const data = {
+    url: location.href,
+    title: document.title,
+    text: document.body.innerText.slice(0, 5000),
+    images: [...document.querySelectorAll('img')].map(i=>i.src).filter(Boolean).slice(0, 50),
+    time: new Date().toISOString()
+  };
+  console.log("URL:", location.href);
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'clipboard.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+})();</pre>
+  <p>Khi hiện hộp thoại <b>Save As</b>:</p>
+  <ul>
+    <li>Chọn thư mục <code>D:\meo_nhabep</code></li>
+    <li>Đặt tên <code>clipboard.json</code> (xóa chữ (1), (2) nếu có)</li>
+    <li>Bấm <b>Save</b> → <b>Yes</b> ghi đè</li>
+  </ul>
+</div>
+
+<h2><span class="step-num">B3</span> — Nạp link vào kho</h2>
+<div class="box">
+  <p>Mở PowerShell (Start → gõ "PowerShell" → Enter), dán:</p>
+<pre>Set-Location D:\meo_nhabep
+Set-Clipboard -Value (Get-Content clipboard.json -Raw)
+python .\nap_reel_tap.py</pre>
+  <p>Kết quả mong đợi: <code>Da nap 1 link moi. Tong: N link.</code></p>
+  <p>Nếu báo <code>Khong co link moi</code> → link đã có sẵn trong kho (quay lại B1 xem trùng).</p>
+</div>
+
+<h2><span class="step-num">B4</span> — AI đọc ảnh + tạo HTML (1 lệnh)</h2>
+<div class="box">
+  <p>Mở PowerShell, dán:</p>
+  <pre>powershell -ExecutionPolicy Bypass -File D:\meo_nhabep\chay_MOT_NUT.ps1</pre>
+  <p>Đợi nó chạy xong: AI đọc ảnh → chống trùng → tạo HTML → mở trình duyệt.</p>
+  <p class="warn">Nếu API báo 429/503, script tự chuyển model. Nếu kẹt quá lâu, đợi 1–2 phút rồi chạy lại — nó tiếp tục từ ảnh chưa làm.</p>
+</div>
+
+<h2><span class="step-num">B5</span> — Xem kết quả</h2>
+<div class="box">
+  <p>Mở file <code>D:\meo_nhabep\day_chuyen.html</code> trên trình duyệt.</p>
+</div>
+
+<div class="box warn">
+  <p><b>Lần sau muốn nhanh hơn:</b> tạo shortcut ngoài Desktop trỏ tới lệnh ở B4. Nhấp đúp shortcut là chạy, khỏi mở PowerShell.</p>
+  <p><b>Tóm tắt thao tác:</b> B1 kiểm tra (không có) → B2 lấy JSON → B3 nạp → B4 chạy AI → B5 xem.</p>
+</div>
+
+<div style="text-align:center; margin-top:2rem;">
+  <a class="big" href="javascript:window.close()">✅ OK — Đóng</a>
+</div>
+</body>
+</html>

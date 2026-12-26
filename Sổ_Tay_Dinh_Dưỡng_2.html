@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ Tay Dinh Dưỡng Gia Đình - Chuẩn VDD & WHO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; color: #1e293b; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-content { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- JSON_DOC_REGISTRY_START -->
+<style>
+  .jd-reg-box{background:#0c4a6e;border:2px solid #38bdf8;border-radius:10px;padding:12px 14px;margin:12px 0;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0;line-height:1.5}
+  .jd-reg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .jd-reg-box code{background:#020617;color:#fde047;padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .jd-reg-btn{background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .jd-reg-btn:hover{background:#0284c7}
+  .jd-reg-note{width:100%;min-height:54px;margin-top:6px;background:#020617;color:#fde047;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:13px}
+</style>
+<div class="jd-reg-box" id="jdRegBox">
+  <div class="jd-reg-head">
+    <b>Sổ ghi nơi nhập/xuất JSON &amp; tài liệu liên quan</b>
+    <div>
+      <button type="button" class="jd-reg-btn" id="jdCopyPath">Copy đường dẫn</button>
+      <button type="button" class="jd-reg-btn" id="jdExportNote">Xuất ghi chú JSON</button>
+      <button type="button" class="jd-reg-btn" id="jdToggleBody">Thu gọn</button>
+    </div>
+  </div>
+  <div id="jdRegBody">
+    <div>HTML hiện tại: <code id="jdHtmlPath"></code></div>
+    <div>Thư mục JSON/Tài liệu: <code id="jdDirPath"></code></div>
+    <div>JSON cùng thư mục: <span id="jdJsonList"></span></div>
+    <div>Tài liệu cùng thư mục: <span id="jdDocList"></span></div>
+    <textarea class="jd-reg-note" id="jdNoteInput" placeholder="Ghi chú nơi nhập/xuất JSON, tên tệp nguồn, mật khẩu/quy ước... (tự lưu trình duyệt)"></textarea>
+  </div>
+</div>
+<script>
+(() => {
+  const HTML_PATH = "D:\\meo_nhabep\\Sổ_Tay_Dinh_Dưỡng_2.html";
+  const DIR_PATH  = "D:\\meo_nhabep";
+  const JSON_LIST = ["anh_mapping.json","config.json","thanh_tu.json"];
+  const DOC_LIST  = ["01_ma_cosole_lay_bookmark_ve.txt","02_ma_power_shell_chay.txt","18_tab_chon.txt","anh_mapping.json","clipboard_last_run.txt","config.json","da_lay_kenh.txt","edge_html_links.txt","HƯỚNG DẪN TỰ ĐỘNG XỬ LÝ LẠI ẢNH RỖNG.txt","kenh_chua_lay.txt","ket_qua_facebook.csv","meo_nhabep.txt","mo_console_bo_suu_tap.txt","nhat_ky_loi.txt","nhat_ky_reel_vong.txt","power shell chỉ chuyển + chống trùng, chưa gọi.txt","prompt mon an viet dinh duong.txt","quy tắc của máy_làm việc.txt","reel_da_mo.txt","reel_tap_theo.txt","reel_vong.bak_20261219_165459.txt","reel_vong.txt","thanh_tu.json","txt.txt","_fb_reels_tabs_can_quet_tay.txt"];
+  const STORAGE_KEY = "jd_reg_note:" + HTML_PATH;
+
+  const elHtml = document.getElementById("jdHtmlPath");
+  const elDir  = document.getElementById("jdDirPath");
+  const elJson = document.getElementById("jdJsonList");
+  const elDoc  = document.getElementById("jdDocList");
+  const elNote = document.getElementById("jdNoteInput");
+  const elBody = document.getElementById("jdRegBody");
+
+  if (elHtml) elHtml.textContent = HTML_PATH;
+  if (elDir)  elDir.textContent  = DIR_PATH;
+  if (elJson) elJson.innerHTML   = JSON_LIST.length ? JSON_LIST.map(x => "<code>" + x + "</code>").join(" ") : "<i>Không có</i>";
+  if (elDoc)  elDoc.innerHTML    = DOC_LIST.length  ? DOC_LIST.map(x => "<code>" + x + "</code>").join(" ")  : "<i>Không có</i>";
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && elNote) elNote.value = saved;
+  } catch {}
+
+  elNote?.addEventListener("input", () => {
+    try { localStorage.setItem(STORAGE_KEY, elNote.value); } catch {}
+  });
+
+  document.getElementById("jdCopyPath")?.addEventListener("click", async () => {
+    const text = "HTML: " + HTML_PATH + "\nFolder: " + DIR_PATH + "\nJSON: " + JSON_LIST.join(", ");
+    try { await navigator.clipboard.writeText(text); alert("Đã copy đường dẫn & danh sách JSON."); }
+    catch { prompt("Copy thủ công:", text); }
+  });
+
+  document.getElementById("jdExportNote")?.addEventListener("click", () => {
+    const payload = {
+      html_path: HTML_PATH,
+      folder: DIR_PATH,
+      json_files: JSON_LIST,
+      doc_files: DOC_LIST,
+      note: elNote ? elNote.value : "",
+      exported_at: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ghi_chu_json_" + (HTML_PATH.split(/[\\/]/).pop() || "page") + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("jdToggleBody")?.addEventListener("click", (e) => {
+    const hidden = elBody.style.display === "none";
+    elBody.style.display = hidden ? "block" : "none";
+    e.target.textContent = hidden ? "Thu gọn" : "Mở rộng";
+  });
+})();
+</script>
+<!-- JSON_DOC_REGISTRY_END -->
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-100">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+                <h3 class="text-lg font-bold text-slate-800" id="confirm-title">Xác nhận thao tác</h3>
+            </div>
+            <p class="text-slate-600 text-base mb-6" id="confirm-message">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Hủy bỏ</button>
+                <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm">
+                            <i data-lucide="salad" class="w-7 h-7 text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Sổ Tay Dinh Dưỡng</h1>
+                            <p class="text-emerald-100 text-xs sm:text-sm font-medium">Chuẩn Viện Dinh Dưỡng Quốc Gia & WHO</p>
+                        </div>
+                    </div>
+                    <div class="flex md:hidden items-center gap-1.5">
+                        <button onclick="exportData()" title="Sao lưu JSON" class="p-2 bg-white/15 hover:bg-white/25 rounded-xl text-white transition"><i data-lucide="download" class="w-5 h-5"></i></button>
+                        <label title="Khôi phục JSON" class="p-2 bg-white/15 hover:bg-white/25 rounded-xl text-white transition cursor-pointer">
+                            <i data-lucide="upload" class="w-5 h-5"></i>
+                            <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="flex items-center bg-white/15 rounded-xl px-3 py-1.5 backdrop-blur-sm border border-white/20 flex-1 sm:flex-initial">
+                        <i data-lucide="user-check" class="w-4 h-4 text-emerald-100 mr-2 shrink-0"></i>
+                        <select id="member-select" onchange="handleMemberChange()" class="bg-transparent text-white font-semibold text-sm sm:text-base focus:outline-none w-full cursor-pointer"></select>
+                    </div>
+                    <div class="flex items-center bg-white/15 rounded-xl px-3 py-1.5 backdrop-blur-sm border border-white/20">
+                        <button onclick="changeDate(-1)" class="p-1 hover:bg-white/20 rounded-lg transition" title="Ngày trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                        <input type="date" id="date-picker" onchange="handleDateChange()" class="bg-transparent text-white font-semibold text-sm sm:text-base px-1.5 focus:outline-none cursor-pointer [color-scheme:dark]">
+                        <button onclick="changeDate(1)" class="p-1 hover:bg-white/20 rounded-lg transition" title="Ngày sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="hidden md:flex items-center gap-2">
+                        <button onclick="exportData()" class="flex items-center gap-1.5 px-3 py-2 bg-white/15 hover:bg-white/25 rounded-xl text-sm font-semibold transition border border-white/20">
+                            <i data-lucide="download" class="w-4 h-4"></i><span>Sao lưu</span>
+                        </button>
+                        <label class="flex items-center gap-1.5 px-3 py-2 bg-white/15 hover:bg-white/25 rounded-xl text-sm font-semibold transition border border-white/20 cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4"></i><span>Khôi phục</span>
+                            <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bg-white text-slate-700 border-b border-slate-200 shadow-sm overflow-x-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-2">
+                <button onclick="switchTab('diary')" id="tab-btn-diary" class="tab-btn flex items-center gap-2 px-4 py-3.5 text-sm sm:text-base font-bold border-b-4 border-emerald-600 text-emerald-700 whitespace-nowrap transition"><i data-lucide="utensils" class="w-5 h-5"></i><span>1. Ghi Chép Bữa Ăn</span></button>
+                <button onclick="switchTab('analysis')" id="tab-btn-analysis" class="tab-btn flex items-center gap-2 px-4 py-3.5 text-sm sm:text-base font-semibold border-b-4 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition"><i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>2. So Sánh Chuẩn & Bù Đắp</span><span id="deficit-badge" class="hidden bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">!</span></button>
+                <button onclick="switchTab('foods')" id="tab-btn-foods" class="tab-btn flex items-center gap-2 px-4 py-3.5 text-sm sm:text-base font-semibold border-b-4 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition"><i data-lucide="book-open" class="w-5 h-5"></i><span>3. Kho Món Ăn Việt</span></button>
+                <button onclick="switchTab('members')" id="tab-btn-members" class="tab-btn flex items-center gap-2 px-4 py-3.5 text-sm sm:text-base font-semibold border-b-4 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition"><i data-lucide="users" class="w-5 h-5"></i><span>4. Thành Viên & Tiêu Chuẩn</span></button>
+                <button onclick="switchTab('charts')" id="tab-btn-charts" class="tab-btn flex items-center gap-2 px-4 py-3.5 text-sm sm:text-base font-semibold border-b-4 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition"><i data-lucide="trending-up" class="w-5 h-5"></i><span>5. Biểu Đồ & Thực Đơn Cân Bằng</span></button>
+                <button onclick="switchTab('reminders')" id="tab-btn-reminders" class="tab-btn flex items-center gap-2 px-4 py-3.5 text-sm sm:text-base font-semibold border-b-4 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition"><i data-lucide="bell-ring" class="w-5 h-5"></i><span>6. Lịch Bữa Ăn 8 Mốc</span><span id="reminder-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- TAB 1 -->
+        <section id="tab-diary" class="tab-content space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span>Tổng quan dinh dưỡng ngày</span>
+                            <span id="summary-date-label" class="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg text-base"></span>
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-0.5" id="summary-member-info">Đang xem hồ sơ: ...</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyYesterdayMenu()" class="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition"><i data-lucide="copy" class="w-4 h-4"></i><span>Chép thực đơn hôm qua</span></button>
+                        <button onclick="switchTab('analysis')" class="flex items-center gap-1.5 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-sm font-semibold transition"><i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i><span>Xem thiếu chất gì</span></button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="daily-quick-cards"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 sticky top-36">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><span class="bg-emerald-100 text-emerald-700 p-1.5 rounded-lg"><i data-lucide="plus-circle" class="w-5 h-5"></i></span><span>Thêm Món Ăn Đã Dùng</span></h3>
+                        <form id="add-meal-form" onsubmit="handleAddMealLog(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">1. Chọn bữa ăn</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+                                    <label class="cursor-pointer"><input type="radio" name="mealType" value="sang" checked class="peer sr-only"><div class="p-2.5 text-center rounded-xl border border-slate-200 font-semibold text-sm peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 hover:bg-slate-50 transition">🌅 Bữa Sáng</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mealType" value="trua" class="peer sr-only"><div class="p-2.5 text-center rounded-xl border border-slate-200 font-semibold text-sm peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 hover:bg-slate-50 transition">☀️ Bữa Trưa</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mealType" value="toi" class="peer sr-only"><div class="p-2.5 text-center rounded-xl border border-slate-200 font-semibold text-sm peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 hover:bg-slate-50 transition">🌙 Bữa Tối</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mealType" value="phu" class="peer sr-only"><div class="p-2.5 text-center rounded-xl border border-slate-200 font-semibold text-sm peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 hover:bg-slate-50 transition">🍎 Bữa Phụ</div></label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">2. Tìm & chọn món ăn</label>
+                                <div class="flex gap-2 mb-2">
+                                    <select id="food-category-filter" onchange="filterFoodSelect()" class="w-1/3 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                        <option value="all">Tất cả nhóm</option>
+                                        <option value="Tinh bột">Tinh bột / Cơm / Phở</option>
+                                        <option value="Thịt & Trứng">Thịt & Trứng</option>
+                                        <option value="Cá & Hải sản">Cá & Hải sản</option>
+                                        <option value="Rau & Canh">Rau củ & Canh</option>
+                                        <option value="Đậu & Sữa">Đậu phụ & Sữa</option>
+                                        <option value="Trái cây & Phụ">Trái cây & Đồ uống</option>
+                                    </select>
+                                    <div class="relative flex-1">
+                                        <input type="text" id="food-search-input" oninput="filterFoodSelect()" placeholder="Gõ tên món (vd: cơm, thịt, rau...)" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                                    </div>
+                                </div>
+                                <select id="food-select" onchange="updateSelectedFoodPreview()" required class="w-full px-3.5 py-3 bg-white border border-slate-300 rounded-xl text-base font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">3. Số lượng đã ăn</label>
+                                <div class="flex items-center gap-3">
+                                    <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-slate-50">
+                                        <button type="button" onclick="adjustQuantity(-0.5)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-700 transition">-</button>
+                                        <input type="number" id="food-quantity" value="1" min="0.1" max="20" step="0.1" oninput="updateSelectedFoodPreview()" required class="w-20 text-center bg-white py-2.5 font-bold text-base text-slate-800 focus:outline-none">
+                                        <button type="button" onclick="adjustQuantity(0.5)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-700 transition">+</button>
+                                    </div>
+                                    <span id="food-unit-label" class="text-base font-bold text-emerald-700 bg-emerald-50 px-3.5 py-2.5 rounded-xl border border-emerald-200">Bát</span>
+                                </div>
+                                <div class="flex gap-2 mt-2">
+                                    <button type="button" onclick="setQuantity(0.5)" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600">0.5 suất</button>
+                                    <button type="button" onclick="setQuantity(1)" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600">1 suất</button>
+                                    <button type="button" onclick="setQuantity(1.5)" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600">1.5 suất</button>
+                                    <button type="button" onclick="setQuantity(2)" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600">2 suất</button>
+                                </div>
+                            </div>
+                            <div id="selected-food-preview" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs sm:text-sm text-slate-600 space-y-1"></div>
+                            <button type="submit" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Lưu Vào Thực Đơn Hôm Nay</span></button>
+                        </form>
+                    </div>
+                </div>
+                <div class="lg:col-span-7 space-y-4" id="daily-meals-list"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2 -->
+        <section id="tab-analysis" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">Đối Chiếu Tiêu Chuẩn Dinh Dưỡng & Kế Hoạch Bù Đắp</h2>
+                    <p class="text-sm text-slate-500 mt-1">So sánh dữ liệu thực tế với Nhu cầu khuyến nghị của Viện Dinh dưỡng Quốc gia Việt Nam & WHO.</p>
+                </div>
+                <div class="inline-flex bg-slate-100 p-1.5 rounded-xl self-start">
+                    <button onclick="setAnalysisPeriod('day')" id="period-btn-day" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm transition">Hôm Nay (1 Ngày)</button>
+                    <button onclick="setAnalysisPeriod('week')" id="period-btn-week" class="px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">7 Ngày Gần Nhất (Tuần)</button>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-amber-50 via-orange-50/70 to-rose-50/50 rounded-2xl p-5 sm:p-6 border border-amber-200 shadow-sm">
+                <div class="flex items-start gap-3 mb-4">
+                    <div class="bg-amber-500 text-white p-2.5 rounded-xl shrink-0 shadow-sm"><i data-lucide="stethoscope" class="w-6 h-6"></i></div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">Chẩn Đoán Thiếu Hụt & Thực Đơn Bù Đắp</h3>
+                        <p class="text-sm text-slate-600 mt-0.5" id="diagnosis-subtitle">Hệ thống tự động quét lịch sử 7 ngày qua để tính toán lượng chất còn thiếu và thời gian thiếu liên tục.</p>
+                    </div>
+                </div>
+                <div id="deficit-alerts-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+                <div class="bg-white/90 backdrop-blur rounded-xl p-4 sm:p-5 border border-amber-200/80">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h4 class="font-bold text-base sm:text-lg text-emerald-800 flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-emerald-600"></i><span>Gợi Ý Món Ăn Bổ Sung Ngay Cho Hôm Sau / Tuần Sau</span></h4>
+                        <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full self-start">Nhấn "+ Thêm vào ngày mai" để lên lịch nhanh</span>
+                    </div>
+                    <div id="recommended-foods-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-slate-800" id="table-analysis-title">Bảng Phân Tích Chi Tiết 9 Vi Chất & Đa Lượng</h3>
+                    <span class="text-xs font-medium text-slate-500">* Mức đạt chuẩn lý tưởng: 85% - 115% nhu cầu khuyến nghị</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs sm:text-sm uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4 font-bold">Nhóm chất dinh dưỡng</th>
+                                <th class="py-3.5 px-4 font-bold text-right">Đã nạp</th>
+                                <th class="py-3.5 px-4 font-bold text-right">Tiêu chuẩn</th>
+                                <th class="py-3.5 px-4 font-bold text-right">Thiếu / Thừa</th>
+                                <th class="py-3.5 px-4 font-bold w-44">Tỷ lệ đạt (%)</th>
+                                <th class="py-3.5 px-4 font-bold">Đánh giá</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nutrient-comparison-tbody" class="divide-y divide-slate-100 text-sm sm:text-base"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <h3 class="text-lg font-bold text-slate-800 mb-1">Biểu Đồ Năng Lượng (Calo) 7 Ngày Gần Nhất</h3>
+                <p class="text-sm text-slate-500 mb-5">Giúp theo dõi sự ổn định ăn uống trong tuần so với vạch tiêu chuẩn khuyến nghị.</p>
+                <div id="weekly-chart-container" class="h-56 flex items-end justify-between gap-2 sm:gap-4 pt-6 pb-2 px-2 border-b border-slate-200"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3 -->
+        <section id="tab-foods" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 sticky top-36">
+                        <h3 class="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2"><i data-lucide="plus-square" class="w-5 h-5 text-emerald-600"></i><span>Thêm Món Ăn Mới Vào Kho</span></h3>
+                        <p class="text-xs text-slate-500 mb-4">Nhập thông tin dinh dưỡng cho 1 đơn vị khẩu phần chuẩn (ví dụ: 1 bát, 1 đĩa, 100g).</p>
+                        <form id="new-food-form" onsubmit="handleCreateCustomFood(event)" class="space-y-3">
+                            <div><label class="block text-xs font-bold text-slate-700 mb-1">Tên món ăn *</label><input type="text" id="nf-name" required placeholder="VD: Cháo lươn đậu xanh" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Phân nhóm *</label><select id="nf-category" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"><option value="Tinh bột">Tinh bột</option><option value="Thịt & Trứng">Thịt & Trứng</option><option value="Cá & Hải sản">Cá & Hải sản</option><option value="Rau & Canh">Rau & Canh</option><option value="Đậu & Sữa">Đậu & Sữa</option><option value="Trái cây & Phụ">Trái cây & Phụ</option></select></div>
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Đơn vị tính *</label><input type="text" id="nf-unit" required placeholder="Bát / Đĩa / 100g / Ly" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Năng lượng (kcal) *</label><input type="number" id="nf-cal" required min="0" step="1" placeholder="250" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Chất Đạm / Protein (g) *</label><input type="number" id="nf-pro" required min="0" step="0.1" placeholder="15" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Chất Béo / Lipid (g)</label><input type="number" id="nf-fat" min="0" step="0.1" value="5" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tinh bột / Glucid (g)</label><input type="number" id="nf-carb" min="0" step="0.1" value="30" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Chất xơ (g)</label><input type="number" id="nf-fiber" min="0" step="0.1" value="2" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Canxi (mg)</label><input type="number" id="nf-calcium" min="0" step="1" value="40" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Sắt (mg)</label><input type="number" id="nf-iron" min="0" step="0.1" value="1.5" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Vitamin C (mg)</label><input type="number" id="nf-vitc" min="0" step="1" value="5" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                                <div class="col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Vitamin A (mcg RAE)</label><input type="number" id="nf-vita" min="0" step="1" value="50" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm"></div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition mt-2">+ Lưu Món Ăn Mới</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="lg:col-span-8">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">Danh Mục Món Ăn Việt Nam (<span id="food-count-label">0</span> món)</h3>
+                                <p class="text-xs text-slate-500">Số liệu tham chiếu theo Bảng thành phần thực phẩm Việt Nam (Viện Dinh dưỡng).</p>
+                            </div>
+                            <input type="text" id="db-search-input" oninput="renderFoodDatabase()" placeholder="Tìm kiếm trong kho..." class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none sm:w-64">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                        <th class="py-3 px-3 font-bold">Tên món & Khẩu phần</th>
+                                        <th class="py-3 px-2 font-bold text-right">Calo</th>
+                                        <th class="py-3 px-2 font-bold text-right">Đạm</th>
+                                        <th class="py-3 px-2 font-bold text-right">Xơ</th>
+                                        <th class="py-3 px-2 font-bold text-right">Canxi</th>
+                                        <th class="py-3 px-2 font-bold text-right">Sắt</th>
+                                        <th class="py-3 px-2 font-bold text-right">Vit C</th>
+                                        <th class="py-3 px-2 font-bold text-center">Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="food-db-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4 -->
+        <section id="tab-members" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                        <h3 class="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2"><i data-lucide="user-plus" class="w-5 h-5 text-emerald-600"></i><span>Thêm Thành Viên Gia Đình</span></h3>
+                        <p class="text-xs text-slate-500 mb-4">Hệ thống tự động tính định mức chuẩn Viện Dinh dưỡng & WHO theo độ tuổi, giới tính và mức độ vận động.</p>
+                        <form id="new-member-form" onsubmit="handleCreateMember(event)" class="space-y-3.5">
+                            <div><label class="block text-sm font-bold text-slate-700 mb-1">Tên gọi / Biệt danh *</label><input type="text" id="nm-name" required placeholder="VD: Ông Nội, Mẹ, Bé Bông..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="block text-sm font-bold text-slate-700 mb-1">Giới tính *</label><select id="nm-gender" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"><option value="male">Nam</option><option value="female">Nữ</option></select></div>
+                                <div><label class="block text-sm font-bold text-slate-700 mb-1">Tuổi *</label><input type="number" id="nm-age" required min="1" max="110" value="35" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></div>
+                            </div>
+                            <div><label class="block text-sm font-bold text-slate-700 mb-1">Mức độ vận động hàng ngày</label><select id="nm-activity" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"><option value="light">Nhẹ (Văn phòng, ít đi lại, nghỉ ngơi)</option><option value="moderate" selected>Trung bình (Đi bộ, làm việc nhà, tập nhẹ)</option><option value="heavy">Nặng (Lao động chân tay, chơi thể thao nhiều)</option></select></div>
+                            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition">+ Thêm Hồ Sơ Thành Viên</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                        <h3 class="text-lg font-bold text-slate-800 mb-3">Danh Sách Thành Viên & Định Mức Chuẩn</h3>
+                        <div id="members-list-container" class="space-y-3"></div>
+                    </div>
+                    <div class="bg-slate-100 rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-700">Dữ liệu mẫu trải nghiệm nhanh</h4>
+                            <p class="text-xs text-slate-500">Nạp thử dữ liệu ăn uống 7 ngày mẫu để xem ngay tính năng phát hiện thiếu chất.</p>
+                        </div>
+                        <button onclick="seedSampleDataConfirm()" class="px-4 py-2 bg-white hover:bg-slate-50 text-emerald-700 border border-emerald-300 rounded-xl text-xs font-bold shadow-sm transition shrink-0">Nạp dữ liệu mẫu 7 ngày</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: BIỂU ĐỒ THIẾU/THỪA TUẦN - THÁNG - QUÝ & THỰC ĐƠN CÂN BẰNG -->
+        <section id="tab-charts" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2"><i data-lucide="trending-up" class="w-6 h-6 text-emerald-600"></i><span>Biểu Đồ So Sánh Thiếu / Thừa Theo Lứa Tuổi & Thực Đơn Cân Bằng</span></h2>
+                    <p class="text-sm text-slate-500 mt-1">So sánh mức chênh lệch (% so với chuẩn lứa tuổi) trong Tuần (7 ngày), Tháng (30 ngày) và Quý (90 ngày).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                        <button onclick="setChartRange(7)" id="range-btn-7" class="px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm transition">Tuần (7 ngày)</button>
+                        <button onclick="setChartRange(30)" id="range-btn-30" class="px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">Tháng (30 ngày)</button>
+                        <button onclick="setChartRange(90)" id="range-btn-90" class="px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">Quý (90 ngày)</button>
+                    </div>
+                    <button onclick="saveCurrentDayAsBalancedMenu()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+                        <i data-lucide="bookmark-plus" class="w-4 h-4"></i><span>Lưu thực đơn ngày này</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <h3 class="text-base font-bold text-slate-800 mb-1" id="delta-chart-title">Chênh Lệch Thiếu (-) / Thừa (+) So Với Chuẩn Lứa Tuổi (%)</h3>
+                    <p class="text-xs text-slate-500 mb-4">0% là cân bằng chuẩn. Âm là thiếu hụt, dương là dư thừa.</p>
+                    <div class="h-80"><canvas id="delta-bar-chart"></canvas></div>
+                </div>
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <h3 class="text-base font-bold text-slate-800 mb-1">Xu Hướng % Đạt Chuẩn (Calo, Đạm, Canxi, Xơ)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Theo dõi biến động theo mốc thời gian đã chọn.</p>
+                    <div class="h-80"><canvas id="trend-line-chart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Kho Thực Đơn Cân Bằng Đã Lưu</h3>
+                        <p class="text-xs text-slate-500">Lưu lại các thực đơn đạt chuẩn để áp dụng nhanh cho ngày hiện tại hoặc ngày mai nhằm bù đắp thiếu hụt.</p>
+                    </div>
+                    <button onclick="autoBuildBalancedMenu()" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition">Tạo & lưu thực đơn cân bằng tự động</button>
+                </div>
+                <div id="balanced-menus-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- TAB 6: LỊCH BỮA ĂN 8 MỐC & MÃ POWERSHELL -->
+        <section id="tab-reminders" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2"><i data-lucide="bell-ring" class="w-6 h-6 text-emerald-600"></i><span>Nhắc Bữa Ăn Hằng Ngày (8 Mốc Giờ) & Lịch PowerShell</span></h2>
+                    <p class="text-sm text-slate-500 mt-1">6:30, 8:00, 10:30, 12:00, 14:30, 16:00, 18:30, 20:00 — tự động nhắc trong trình duyệt khi mở & đặt lịch Windows qua PowerShell.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="requestNotificationPermission()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition">Bật thông báo trình duyệt</button>
+                    <button onclick="testMealReminder()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Thử chuông nhắc ngay</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="meal-slots-grid"></div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Mã PowerShell Đặt Lịch Task Scheduler (8 Khung Giờ)</h3>
+                        <p class="text-xs text-slate-500">Chạy PowerShell với quyền Administrator để đăng ký 8 tác vụ mở file HTML hằng ngày.</p>
+                    </div>
+                    <button onclick="copyPowerShellScript()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 self-start"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Sao chép mã PowerShell</span></button>
+                </div>
+                <pre id="powershell-code-block" class="bg-slate-900 text-emerald-300 text-xs p-4 rounded-xl overflow-x-auto leading-relaxed"></pre>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5 text-center text-xs sm:text-sm text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-medium text-slate-600">Sổ Tay Dinh Dưỡng Gia Đình — Dữ liệu lưu trữ an toàn ngay trên trình duyệt của bạn.</p>
+            <p class="mt-1">Tham chiếu: Nhu cầu dinh dưỡng khuyến nghị cho người Việt Nam (Viện Dinh dưỡng Quốc gia) & Tổ chức Y tế Thế giới (WHO).</p>
+        </div>
+    </footer>
+
+    <script>
+        const MEAL_SLOTS = ['06:30', '08:00', '10:30', '12:00', '14:30', '16:00', '18:30', '20:00'];
+
+        const DEFAULT_FOODS = [
+            { id: 'f1', name: 'Cơm trắng (1 bát vừa ~150g)', category: 'Tinh bột', unit: 'Bát', cal: 200, pro: 4.2, fat: 0.4, carb: 44.0, fiber: 0.6, calcium: 15, iron: 0.8, vitc: 0, vita: 0 },
+            { id: 'f2', name: 'Cơm gạo lứt (1 bát vừa ~150g)', category: 'Tinh bột', unit: 'Bát', cal: 170, pro: 4.0, fat: 1.4, carb: 36.0, fiber: 2.8, calcium: 20, iron: 1.1, vitc: 0, vita: 0 },
+            { id: 'f3', name: 'Phở bò tái chín (1 tô đầy đủ)', category: 'Tinh bột', unit: 'Tô', cal: 450, pro: 24.0, fat: 12.0, carb: 60.0, fiber: 2.0, calcium: 45, iron: 3.8, vitc: 8, vita: 45 },
+            { id: 'f4', name: 'Bún riêu cua đồng (1 tô)', category: 'Tinh bột', unit: 'Tô', cal: 410, pro: 21.0, fat: 11.0, carb: 56.0, fiber: 3.2, calcium: 320, iron: 3.5, vitc: 15, vita: 110 },
+            { id: 'f5', name: 'Bún chả Hà Nội (1 suất)', category: 'Tinh bột', unit: 'Suất', cal: 520, pro: 25.0, fat: 20.0, carb: 58.0, fiber: 3.0, calcium: 40, iron: 2.5, vitc: 12, vita: 60 },
+            { id: 'f6', name: 'Bánh mì trứng ốp la (1 ổ)', category: 'Tinh bột', unit: 'Ổ', cal: 380, pro: 14.5, fat: 14.0, carb: 48.0, fiber: 2.2, calcium: 55, iron: 2.4, vitc: 5, vita: 140 },
+            { id: 'f7', name: 'Xôi xéo / Xôi đỗ xanh (1 gói vừa)', category: 'Tinh bột', unit: 'Gói', cal: 390, pro: 9.5, fat: 8.5, carb: 68.0, fiber: 3.5, calcium: 30, iron: 1.8, vitc: 0, vita: 10 },
+            { id: 'f8', name: 'Khoai lang luộc (1 củ vừa ~150g)', category: 'Tinh bột', unit: 'Củ', cal: 130, pro: 2.0, fat: 0.2, carb: 30.0, fiber: 4.5, calcium: 45, iron: 0.9, vitc: 22, vita: 960 },
+            { id: 'f9', name: 'Thịt lợn kho tàu / kho tiêu (100g)', category: 'Thịt & Trứng', unit: 'Lạng (100g)', cal: 260, pro: 19.0, fat: 19.5, carb: 2.5, fiber: 0, calcium: 12, iron: 1.6, vitc: 0, vita: 15 },
+            { id: 'f10', name: 'Thịt lợn nạc luộc / rang (100g)', category: 'Thịt & Trứng', unit: 'Lạng (100g)', cal: 190, pro: 22.0, fat: 11.0, carb: 0, fiber: 0, calcium: 10, iron: 1.8, vitc: 0, vita: 10 },
+            { id: 'f11', name: 'Thịt gà ta luộc / rang gừng (100g)', category: 'Thịt & Trứng', unit: 'Lạng (100g)', cal: 195, pro: 24.5, fat: 10.5, carb: 0, fiber: 0, calcium: 15, iron: 1.4, vitc: 0, vita: 35 },
+            { id: 'f12', name: 'Thịt bò xào hành cần / lúc lắc (100g)', category: 'Thịt & Trứng', unit: 'Lạng (100g)', cal: 210, pro: 23.0, fat: 11.5, carb: 3.0, fiber: 1.2, calcium: 18, iron: 3.6, vitc: 8, vita: 30 },
+            { id: 'f13', name: 'Trứng gà rán / ốp la (1 quả)', category: 'Thịt & Trứng', unit: 'Quả', cal: 110, pro: 7.0, fat: 8.8, carb: 0.6, fiber: 0, calcium: 28, iron: 1.3, vitc: 0, vita: 160 },
+            { id: 'f14', name: 'Trứng vịt lộn (1 quả)', category: 'Thịt & Trứng', unit: 'Quả', cal: 182, pro: 13.6, fat: 12.4, carb: 4.0, fiber: 0, calcium: 82, iron: 3.2, vitc: 2, vita: 435 },
+            { id: 'f15', name: 'Giò lụa / Chả quế (100g)', category: 'Thịt & Trứng', unit: 'Lạng (100g)', cal: 235, pro: 21.5, fat: 16.0, carb: 1.0, fiber: 0, calcium: 14, iron: 1.2, vitc: 0, vita: 5 },
+            { id: 'f16', name: 'Cá thu / Cá nục kho tộ (1 khúc ~100g)', category: 'Cá & Hải sản', unit: 'Khúc (100g)', cal: 185, pro: 21.0, fat: 10.2, carb: 2.0, fiber: 0, calcium: 45, iron: 1.5, vitc: 0, vita: 55 },
+            { id: 'f17', name: 'Cá chép / Cá rô phi rán hoặc hấp (100g)', category: 'Cá & Hải sản', unit: 'Lạng (100g)', cal: 165, pro: 20.0, fat: 9.0, carb: 0.5, fiber: 0, calcium: 65, iron: 1.3, vitc: 0, vita: 40 },
+            { id: 'f18', name: 'Tôm đồng / Tôm sú rang (100g)', category: 'Cá & Hải sản', unit: 'Lạng (100g)', cal: 135, pro: 21.5, fat: 4.5, carb: 1.5, fiber: 0, calcium: 320, iron: 2.2, vitc: 0, vita: 60 },
+            { id: 'f19', name: 'Cua đồng nấu canh (1 bát canh cua rau đay)', category: 'Cá & Hải sản', unit: 'Bát', cal: 95, pro: 8.5, fat: 3.2, carb: 7.5, fiber: 2.8, calcium: 480, iron: 2.8, vitc: 25, vita: 240 },
+            { id: 'f20', name: 'Nghêu / Ngao hấp sả (1 bát)', category: 'Cá & Hải sản', unit: 'Bát', cal: 85, pro: 13.0, fat: 1.5, carb: 4.0, fiber: 0.2, calcium: 110, iron: 6.5, vitc: 4, vita: 90 },
+            { id: 'f21', name: 'Rau muống luộc / xào tỏi (1 đĩa vừa)', category: 'Rau & Canh', unit: 'Đĩa', cal: 65, pro: 3.2, fat: 2.5, carb: 7.0, fiber: 3.8, calcium: 115, iron: 2.4, vitc: 32, vita: 380 },
+            { id: 'f22', name: 'Rau cải xanh / Cải ngọt luộc (1 đĩa)', category: 'Rau & Canh', unit: 'Đĩa', cal: 45, pro: 2.8, fat: 0.5, carb: 6.5, fiber: 3.5, calcium: 145, iron: 1.9, vitc: 45, vita: 410 },
+            { id: 'f23', name: 'Bông cải xanh (Súp lơ) luộc/xào (1 đĩa)', category: 'Rau & Canh', unit: 'Đĩa', cal: 55, pro: 3.8, fat: 1.2, carb: 8.0, fiber: 4.2, calcium: 70, iron: 1.2, vitc: 85, vita: 120 },
+            { id: 'f24', name: 'Canh bí đỏ nấu thịt bằm (1 bát)', category: 'Rau & Canh', unit: 'Bát', cal: 85, pro: 4.5, fat: 3.2, carb: 9.5, fiber: 2.1, calcium: 35, iron: 1.0, vitc: 14, vita: 520 },
+            { id: 'f25', name: 'Canh chua cá lóc / cá basa (1 bát)', category: 'Rau & Canh', unit: 'Bát', cal: 115, pro: 11.0, fat: 4.0, carb: 8.5, fiber: 2.2, calcium: 55, iron: 1.2, vitc: 28, vita: 130 },
+            { id: 'f26', name: 'Cà rốt & Su hào xào/luộc (1 đĩa)', category: 'Rau & Canh', unit: 'Đĩa', cal: 60, pro: 1.8, fat: 1.5, carb: 10.0, fiber: 3.6, calcium: 48, iron: 0.9, vitc: 38, vita: 680 },
+            { id: 'f27', name: 'Đậu phụ rán / sốt cà chua (2 bìa ~150g)', category: 'Đậu & Sữa', unit: 'Suất (2 bìa)', cal: 165, pro: 14.5, fat: 10.0, carb: 4.5, fiber: 1.5, calcium: 240, iron: 2.6, vitc: 4, vita: 15 },
+            { id: 'f28', name: 'Sữa tươi không đường / ít đường (1 hộp 180ml)', category: 'Đậu & Sữa', unit: 'Hộp/Ly', cal: 115, pro: 5.8, fat: 6.0, carb: 9.0, fiber: 0, calcium: 215, iron: 0.1, vitc: 2, vita: 95 },
+            { id: 'f29', name: 'Sữa chua ăn có đường/ít đường (1 hộp 100g)', category: 'Đậu & Sữa', unit: 'Hộp', cal: 95, pro: 3.8, fat: 2.8, carb: 13.5, fiber: 0, calcium: 130, iron: 0.1, vitc: 1, vita: 35 },
+            { id: 'f30', name: 'Sữa đậu nành (1 ly 250ml)', category: 'Đậu & Sữa', unit: 'Ly', cal: 110, pro: 7.5, fat: 4.0, carb: 11.0, fiber: 1.2, calcium: 65, iron: 1.4, vitc: 0, vita: 10 },
+            { id: 'f31', name: 'Cam sành / Cam ngọt (1 quả vừa ~150g)', category: 'Trái cây & Phụ', unit: 'Quả', cal: 68, pro: 1.3, fat: 0.2, carb: 16.5, fiber: 3.1, calcium: 58, iron: 0.3, vitc: 72, vita: 32 },
+            { id: 'f32', name: 'Chuối tiêu chín (1 quả vừa ~100g)', category: 'Trái cây & Phụ', unit: 'Quả', cal: 92, pro: 1.1, fat: 0.3, carb: 22.8, fiber: 2.6, calcium: 8, iron: 0.4, vitc: 10, vita: 8 },
+            { id: 'f33', name: 'Ổi tươi (1 quả vừa ~150g)', category: 'Trái cây & Phụ', unit: 'Quả', cal: 75, pro: 1.5, fat: 0.5, carb: 16.0, fiber: 5.4, calcium: 25, iron: 0.5, vitc: 180, vita: 45 },
+            { id: 'f34', name: 'Đu đủ chín (1 miếng vừa ~150g)', category: 'Trái cây & Phụ', unit: 'Miếng', cal: 62, pro: 0.8, fat: 0.2, carb: 15.0, fiber: 2.5, calcium: 32, iron: 0.4, vitc: 88, vita: 145 },
+            { id: 'f35', name: 'Hạt điều / Lạc rang (1 nắm nhỏ ~30g)', category: 'Trái cây & Phụ', unit: 'Nắm (30g)', cal: 170, pro: 6.5, fat: 14.0, carb: 7.5, fiber: 2.1, calcium: 18, iron: 1.6, vitc: 0, vita: 0 }
+        ];
+
+        const DEFAULT_MEMBERS = [
+            { id: 'm1', name: 'Bố (Nam trung niên)', gender: 'male', age: 45, activity: 'moderate' },
+            { id: 'm2', name: 'Mẹ (Nữ trung niên)', gender: 'female', age: 42, activity: 'moderate' },
+            { id: 'm3', name: 'Ông/Bà (Người cao tuổi)', gender: 'male', age: 68, activity: 'light' },
+            { id: 'm4', name: 'Con (Thanh thiếu niên)', gender: 'male', age: 15, activity: 'moderate' }
+        ];
+
+        const NUTRIENT_META = [
+            { key: 'cal', label: 'Năng lượng (Calo)', unit: 'kcal', desc: 'Cung cấp năng lượng hoạt động cho toàn cơ thể' },
+            { key: 'pro', label: 'Chất Đạm (Protein)', unit: 'g', desc: 'Xây dựng cơ bắp, tế bào và hệ miễn dịch' },
+            { key: 'fat', label: 'Chất Béo (Lipid)', unit: 'g', desc: 'Hấp thu vitamin tan trong dầu (A, D, E, K)' },
+            { key: 'carb', label: 'Tinh Bột (Glucid)', unit: 'g', desc: 'Nguồn năng lượng chính cho não bộ và vận động' },
+            { key: 'fiber', label: 'Chất Xơ', unit: 'g', desc: 'Hỗ trợ tiêu hóa, chống táo bón và ổn định đường huyết' },
+            { key: 'calcium', label: 'Canxi', unit: 'mg', desc: 'Chắc khỏe xương khớp, răng và dẫn truyền thần kinh' },
+            { key: 'iron', label: 'Sắt', unit: 'mg', desc: 'Tạo hồng cầu, phòng ngừa thiếu máu và hoa mắt chóng mặt' },
+            { key: 'vitc', label: 'Vitamin C', unit: 'mg', desc: 'Tăng sức đề kháng, chống oxy hóa và hỗ trợ hấp thu sắt' },
+            { key: 'vita', label: 'Vitamin A', unit: 'mcg', desc: 'Sáng mắt, bảo vệ niêm mạc và tăng cường miễn dịch' }
+        ];
+
+        let appState = {
+            members: [],
+            foods: [],
+            logs: {},
+            savedBalancedMenus: [],
+            reminderSettings: { enabled: true, sound: true, slots: [...MEAL_SLOTS], lastFiredKey: '' },
+            selectedMemberId: 'm1',
+            selectedDate: getTodayStr(),
+            analysisPeriod: 'week',
+            chartRangeDays: 7
+        };
+
+        let deltaBarChartInstance = null;
+        let trendLineChartInstance = null;
+
+        function getTodayStr() {
+            const now = new Date();
+            const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+            return local.toISOString().split('T')[0];
+        }
+
+        function addDaysToDateStr(dateStr, days) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d + days);
+            const local = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000);
+            return local.toISOString().split('T')[0];
+        }
+
+        function formatDisplayDate(dateStr) {
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function getRDAForMember(member) {
+            const { gender, age, activity } = member;
+            let cal = 2000, pro = 60, calcium = 800, iron = 12, vitc = 90, vita = 600, fiber = 25;
+            if (age < 10) { cal = 1500; pro = 45; calcium = 700; iron = 10; vitc = 60; vita = 450; fiber = 18; }
+            else if (age <= 18) { cal = gender === 'male' ? 2400 : 2100; pro = gender === 'male' ? 72 : 65; calcium = 1000; iron = gender === 'male' ? 15 : 22; vitc = 85; vita = gender === 'male' ? 650 : 550; fiber = 25; }
+            else if (age < 60) { cal = gender === 'male' ? 2250 : 1850; pro = gender === 'male' ? 68 : 58; calcium = 800; iron = gender === 'male' ? 12 : 24; vitc = 100; vita = gender === 'male' ? 650 : 500; fiber = gender === 'male' ? 28 : 24; }
+            else { cal = gender === 'male' ? 1900 : 1650; pro = gender === 'male' ? 65 : 55; calcium = 1000; iron = 11; vitc = 100; vita = gender === 'male' ? 600 : 500; fiber = 25; }
+
+            const actFactor = activity === 'light' ? 0.92 : (activity === 'heavy' ? 1.15 : 1.0);
+            cal = Math.round(cal * actFactor);
+            pro = Math.round(pro * (activity === 'heavy' ? 1.15 : 1.0));
+            const fat = Math.round((cal * 0.22) / 9);
+            const carb = Math.round((cal - pro * 4 - fat * 9) / 4);
+            return { cal, pro, fat, carb, fiber, calcium, iron, vitc, vita };
+        }
+
+        const STORAGE_KEY = 'vdd_nutrition_app_v1';
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    members: appState.members,
+                    foods: appState.foods,
+                    logs: appState.logs,
+                    savedBalancedMenus: appState.savedBalancedMenus,
+                    reminderSettings: appState.reminderSettings,
+                    selectedMemberId: appState.selectedMemberId
+                }));
+            } catch (e) {
+                showToast('Không thể lưu dữ liệu vào trình duyệt!', 'error');
+            }
+        }
+
+        function loadState() {
+            try {
+                let raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    // Tự động tìm dữ liệu cũ nếu có ở key khác trong localStorage
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (k && (k.includes('dinhduong') || k.includes('vdd') || k.includes('nutrition'))) {
+                            const candidate = localStorage.getItem(k);
+                            if (candidate && candidate.includes('members') && candidate.includes('logs')) {
+                                raw = candidate;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState.members = Array.isArray(parsed.members) && parsed.members.length ? parsed.members : [...DEFAULT_MEMBERS];
+                    appState.foods = Array.isArray(parsed.foods) && parsed.foods.length ? parsed.foods : [...DEFAULT_FOODS];
+                    appState.logs = parsed.logs && typeof parsed.logs === 'object' ? parsed.logs : {};
+                    appState.savedBalancedMenus = Array.isArray(parsed.savedBalancedMenus) ? parsed.savedBalancedMenus : [];
+                    appState.reminderSettings = {
+                        enabled: parsed.reminderSettings?.enabled !== false,
+                        sound: parsed.reminderSettings?.sound !== false,
+                        slots: Array.isArray(parsed.reminderSettings?.slots) && parsed.reminderSettings.slots.length ? parsed.reminderSettings.slots : [...MEAL_SLOTS],
+                        lastFiredKey: parsed.reminderSettings?.lastFiredKey || ''
+                    };
+                    appState.selectedMemberId = parsed.selectedMemberId || appState.members[0].id;
+                    saveState();
+                } else {
+                    appState.members = [...DEFAULT_MEMBERS];
+                    appState.foods = [...DEFAULT_FOODS];
+                    generateSampleLogs(false);
+                }
+            } catch (e) {
+                appState.members = [...DEFAULT_MEMBERS];
+                appState.foods = [...DEFAULT_FOODS];
+            }
+        }
+
+        function generateSampleLogs(notify = true) {
+            const today = getTodayStr();
+            const mId = appState.selectedMemberId || 'm1';
+            const samplePatterns = [
+                [
+                    { mealType: 'sang', foodId: 'f3', quantity: 1 },
+                    { mealType: 'trua', foodId: 'f1', quantity: 2 },
+                    { mealType: 'trua', foodId: 'f9', quantity: 1.5 },
+                    { mealType: 'toi', foodId: 'f1', quantity: 1.5 },
+                    { mealType: 'toi', foodId: 'f13', quantity: 2 }
+                ],
+                [
+                    { mealType: 'sang', foodId: 'f6', quantity: 1 },
+                    { mealType: 'trua', foodId: 'f1', quantity: 2 },
+                    { mealType: 'trua', foodId: 'f11', quantity: 1.5 },
+                    { mealType: 'trua', foodId: 'f21', quantity: 0.5 },
+                    { mealType: 'toi', foodId: 'f1', quantity: 1.5 },
+                    { mealType: 'toi', foodId: 'f16', quantity: 1 }
+                ],
+                [
+                    { mealType: 'sang', foodId: 'f7', quantity: 1 },
+                    { mealType: 'trua', foodId: 'f5', quantity: 1 },
+                    { mealType: 'toi', foodId: 'f1', quantity: 2 },
+                    { mealType: 'toi', foodId: 'f10', quantity: 1.5 }
+                ],
+                [
+                    { mealType: 'sang', foodId: 'f3', quantity: 1 },
+                    { mealType: 'trua', foodId: 'f1', quantity: 2 },
+                    { mealType: 'trua', foodId: 'f12', quantity: 1.2 },
+                    { mealType: 'toi', foodId: 'f1', quantity: 1.5 },
+                    { mealType: 'toi', foodId: 'f27', quantity: 1 },
+                    { mealType: 'phu', foodId: 'f32', quantity: 1 }
+                ],
+                [
+                    { mealType: 'sang', foodId: 'f6', quantity: 1 },
+                    { mealType: 'trua', foodId: 'f1', quantity: 2 },
+                    { mealType: 'trua', foodId: 'f9', quantity: 1.2 },
+                    { mealType: 'toi', foodId: 'f1', quantity: 1.5 },
+                    { mealType: 'toi', foodId: 'f17', quantity: 1 }
+                ]
+            ];
+            for (let i = 0; i < samplePatterns.length; i++) {
+                const dateKey = addDaysToDateStr(today, -i);
+                appState.logs[`${mId}_${dateKey}`] = samplePatterns[i].map((item, idx) => ({ id: `sample_${dateKey}_${idx}_${Date.now()}`, ...item }));
+            }
+            saveState();
+            renderAll();
+            if (notify) showToast('Đã nạp thực đơn mẫu 5 ngày gần nhất!', 'success');
+        }
+
+        function seedSampleDataConfirm() {
+            openConfirmModal('Nạp dữ liệu mẫu 7 ngày', 'Thao tác này sẽ ghi đè thực đơn 5 ngày gần nhất của thành viên đang chọn bằng dữ liệu mẫu. Tiếp tục?', () => generateSampleLogs(true));
+        }
+
+        function calculateDayNutrients(memberId, dateStr) {
+            const entries = appState.logs[`${memberId}_${dateStr}`] || [];
+            const totals = { cal: 0, pro: 0, fat: 0, carb: 0, fiber: 0, calcium: 0, iron: 0, vitc: 0, vita: 0 };
+            entries.forEach(entry => {
+                const food = appState.foods.find(f => f.id === entry.foodId);
+                if (food) {
+                    const q = Number(entry.quantity) || 0;
+                    NUTRIENT_META.forEach(n => { totals[n.key] += food[n.key] * q; });
+                }
+            });
+            return totals;
+        }
+
+        function analyzeDeficitsAndRecommendations(memberId, refDateStr) {
+            const member = appState.members.find(m => m.id === memberId) || appState.members[0];
+            const rda = getRDAForMember(member);
+            const daysData = [];
+            let loggedDaysCount = 0;
+            for (let i = 6; i >= 0; i--) {
+                const dStr = addDaysToDateStr(refDateStr, -i);
+                const hasLogs = (appState.logs[`${memberId}_${dStr}`] || []).length > 0;
+                if (hasLogs) loggedDaysCount++;
+                daysData.push({ date: dStr, hasLogs, nutrients: calculateDayNutrients(memberId, dStr) });
+            }
+            const activeDays = daysData.filter(d => d.hasLogs);
+            const divisor = activeDays.length > 0 ? activeDays.length : 1;
+            const avg7Days = { cal: 0, pro: 0, fat: 0, carb: 0, fiber: 0, calcium: 0, iron: 0, vitc: 0, vita: 0 };
+            activeDays.forEach(d => NUTRIENT_META.forEach(n => { avg7Days[n.key] += d.nutrients[n.key]; }));
+            NUTRIENT_META.forEach(n => { avg7Days[n.key] /= divisor; });
+
+            const deficits = [];
+            NUTRIENT_META.forEach(n => {
+                const target = rda[n.key];
+                const avgVal = avg7Days[n.key];
+                const pct = target > 0 ? (avgVal / target) * 100 : 100;
+                let daysBelow = 0, consecutiveDays = 0;
+                activeDays.forEach(d => {
+                    if (d.nutrients[n.key] < target * 0.8) { daysBelow++; consecutiveDays++; } else { consecutiveDays = 0; }
+                });
+                if (pct < 85 && activeDays.length > 0) {
+                    const dailyShortfall = Math.max(0, target - avgVal);
+                    deficits.push({
+                        key: n.key, label: n.label, unit: n.unit, desc: n.desc,
+                        avgVal, target, pct: Math.round(pct),
+                        dailyShortfall, weeklyTotalShortfall: dailyShortfall * activeDays.length,
+                        daysBelow, consecutiveDays, totalTrackedDays: activeDays.length
+                    });
+                }
+            });
+            deficits.sort((a, b) => a.pct - b.pct);
+
+            const topDeficits = deficits.slice(0, 4);
+            const recommendedFoods = topDeficits.length > 0
+                ? appState.foods.map(food => {
+                    let score = 0;
+                    const matchedNutrients = [];
+                    topDeficits.forEach((def, index) => {
+                        const weight = 4 - index;
+                        const ratio = food[def.key] / def.target;
+                        if (ratio >= 0.12) {
+                            score += ratio * weight * 100;
+                            matchedNutrients.push(`${def.label.split(' ')[0]} (+${Math.round(ratio * 100)}%)`);
+                        }
+                    });
+                    return { food, score, matchedNutrients };
+                }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 6)
+                : [];
+
+            return { member, rda, daysData, loggedDaysCount, avg7Days, deficits, recommendedFoods };
+        }
+
+        function renderAll() {
+            renderHeaderSelectors();
+            renderDiaryTab();
+            renderAnalysisTab();
+            renderFoodDatabase();
+            renderMembersTab();
+            renderChartsAndBalancedMenusTab();
+            renderRemindersTab();
+            lucide.createIcons();
+        }
+
+        function renderHeaderSelectors() {
+            const memberSelect = document.getElementById('member-select');
+            memberSelect.innerHTML = appState.members.map(m =>
+                `<option value="${m.id}" class="text-slate-800" ${m.id === appState.selectedMemberId ? 'selected' : ''}>${m.name} (${m.age}t)</option>`
+            ).join('');
+            document.getElementById('date-picker').value = appState.selectedDate;
+        }
+
+        function renderDiaryTab() {
+            const member = appState.members.find(m => m.id === appState.selectedMemberId) || appState.members[0];
+            const rda = getRDAForMember(member);
+            const dayTotals = calculateDayNutrients(member.id, appState.selectedDate);
+            const isToday = appState.selectedDate === getTodayStr();
+            document.getElementById('summary-date-label').textContent = `${formatDisplayDate(appState.selectedDate)} ${isToday ? '(Hôm nay)' : ''}`;
+            document.getElementById('summary-member-info').textContent = `Thành viên: ${member.name} • ${member.gender === 'male' ? 'Nam' : 'Nữ'}, ${member.age} tuổi • Tiêu chuẩn: ${rda.cal} kcal/ngày`;
+
+            const quickKeys = [
+                { key: 'cal', title: 'Năng lượng' },
+                { key: 'pro', title: 'Chất Đạm' },
+                { key: 'fiber', title: 'Chất Xơ' },
+                { key: 'calcium', title: 'Canxi' }
+            ];
+            document.getElementById('daily-quick-cards').innerHTML = quickKeys.map(item => {
+                const meta = NUTRIENT_META.find(n => n.key === item.key);
+                const val = Math.round(dayTotals[item.key] * 10) / 10;
+                const target = rda[item.key];
+                const realPct = Math.round((val / target) * 100);
+                const pct = Math.min(100, realPct);
+                let barColor = 'bg-emerald-500', badgeClass = 'bg-emerald-100 text-emerald-800';
+                if (realPct < 75) { barColor = 'bg-amber-500'; badgeClass = 'bg-amber-100 text-amber-800'; }
+                else if (realPct > 120) { barColor = 'bg-rose-500'; badgeClass = 'bg-rose-100 text-rose-800'; }
+                return `<div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70"><div class="flex justify-between items-center mb-1"><span class="text-xs sm:text-sm font-bold text-slate-600">${item.title}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">${realPct}%</span></div><div class="text-base sm:text-lg font-extrabold text-slate-800">${val} <span class="text-xs font-normal text-slate-500">/ ${target} ${meta.unit}</span></div><div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden"><div class="${barColor} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div></div></div>`;
+            }).join('');
+
+            filterFoodSelect();
+
+            const mealTypes = [
+                { key: 'sang', label: '🌅 Bữa Sáng', bg: 'bg-amber-50/70', border: 'border-amber-200/80' },
+                { key: 'trua', label: '☀️ Bữa Trưa', bg: 'bg-emerald-50/60', border: 'border-emerald-200/80' },
+                { key: 'toi', label: '🌙 Bữa Tối', bg: 'bg-indigo-50/50', border: 'border-indigo-200/80' },
+                { key: 'phu', label: '🍎 Bữa Phụ & Tráng Miệng', bg: 'bg-rose-50/50', border: 'border-rose-200/80' }
+            ];
+            const dayLogs = appState.logs[`${member.id}_${appState.selectedDate}`] || [];
+            document.getElementById('daily-meals-list').innerHTML = mealTypes.map(meal => {
+                const items = dayLogs.filter(l => l.mealType === meal.key);
+                let mealCal = 0;
+                const itemsHtml = items.length === 0
+                    ? `<p class="text-sm text-slate-400 italic py-2">Chưa ghi nhận món nào cho bữa này.</p>`
+                    : `<ul class="divide-y divide-slate-200/70">${items.map(entry => {
+                        const food = appState.foods.find(f => f.id === entry.foodId);
+                        if (!food) return '';
+                        const c = Math.round(food.cal * entry.quantity);
+                        const p = Math.round(food.pro * entry.quantity * 10) / 10;
+                        const ca = Math.round(food.calcium * entry.quantity);
+                        mealCal += c;
+                        return `<li class="py-2.5 flex items-center justify-between gap-2"><div><div class="font-bold text-slate-800 text-sm sm:text-base">${food.name}</div><div class="text-xs text-slate-500 mt-0.5">Số lượng: <strong class="text-emerald-700">${entry.quantity} ${food.unit}</strong> • <span class="font-semibold text-slate-700">${c} kcal</span> • Đạm: ${p}g • Canxi: ${ca}mg</div></div><button onclick="deleteMealLog('${entry.id}')" title="Xóa món này" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button></li>`;
+                    }).join('')}</ul>`;
+                return `<div class="bg-white rounded-2xl shadow-sm border ${meal.border} overflow-hidden"><div class="${meal.bg} px-5 py-3 border-b ${meal.border} flex items-center justify-between"><h4 class="font-bold text-slate-800 text-base">${meal.label}</h4><span class="text-xs sm:text-sm font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg shadow-xs">${mealCal} kcal</span></div><div class="px-5 py-2">${itemsHtml}</div></div>`;
+            }).join('');
+        }
+
+        function filterFoodSelect() {
+            const cat = document.getElementById('food-category-filter').value;
+            const query = document.getElementById('food-search-input').value.toLowerCase().trim();
+            const selectEl = document.getElementById('food-select');
+            const filtered = appState.foods.filter(f => (cat === 'all' || f.category === cat) && f.name.toLowerCase().includes(query));
+            selectEl.innerHTML = filtered.length === 0
+                ? `<option value="">Không tìm thấy món phù hợp...</option>`
+                : filtered.map(f => `<option value="${f.id}">${f.name} — (${f.cal} kcal / ${f.unit})</option>`).join('');
+            updateSelectedFoodPreview();
+        }
+
+        function updateSelectedFoodPreview() {
+            const foodId = document.getElementById('food-select').value;
+            const qty = parseFloat(document.getElementById('food-quantity').value) || 0;
+            const food = appState.foods.find(f => f.id === foodId);
+            const unitLabel = document.getElementById('food-unit-label');
+            const previewEl = document.getElementById('selected-food-preview');
+            if (!food) { unitLabel.textContent = 'Suất'; previewEl.innerHTML = 'Vui lòng chọn một món ăn hợp lệ.'; return; }
+            unitLabel.textContent = food.unit;
+            previewEl.innerHTML = `<div class="font-bold text-slate-700 mb-1">Giá trị dinh dưỡng cho ${qty} ${food.unit}:</div><div class="grid grid-cols-3 gap-1.5 text-xs"><span>🔥 Calo: <strong>${Math.round(food.cal * qty)}</strong> kcal</span><span>🥩 Đạm: <strong>${(food.pro * qty).toFixed(1)}</strong> g</span><span>🌿 Xơ: <strong>${(food.fiber * qty).toFixed(1)}</strong> g</span><span>🦴 Canxi: <strong>${Math.round(food.calcium * qty)}</strong> mg</span><span>🩸 Sắt: <strong>${(food.iron * qty).toFixed(1)}</strong> mg</span><span>🍊 Vit C: <strong>${Math.round(food.vitc * qty)}</strong> mg</span></div>`;
+        }
+
+        function renderAnalysisTab() {
+            const analysis = analyzeDeficitsAndRecommendations(appState.selectedMemberId, appState.selectedDate);
+            const { member, rda, daysData, loggedDaysCount, avg7Days, deficits, recommendedFoods } = analysis;
+            const badge = document.getElementById('deficit-badge');
+            if (deficits.length > 0) { badge.textContent = deficits.length; badge.classList.remove('hidden'); } else { badge.classList.add('hidden'); }
+
+            const alertsContainer = document.getElementById('deficit-alerts-container');
+            if (loggedDaysCount === 0) {
+                alertsContainer.innerHTML = `<div class="col-span-full bg-white p-4 rounded-xl border border-slate-200 text-slate-600 text-sm">Chưa có dữ liệu ăn uống nào trong 7 ngày gần nhất cho <strong>${member.name}</strong>.</div>`;
+            } else if (deficits.length === 0) {
+                alertsContainer.innerHTML = `<div class="col-span-full bg-emerald-100/80 p-4 rounded-xl border border-emerald-300 text-emerald-900 flex items-center gap-3"><i data-lucide="award" class="w-8 h-8 text-emerald-600 shrink-0"></i><div><div class="font-bold text-base">Tuyệt vời! Chế độ ăn của ${member.name} rất cân đối!</div><div class="text-sm mt-0.5">Trong ${loggedDaysCount} ngày theo dõi gần đây, tất cả 9 nhóm chất đều đạt từ 85% chuẩn trở lên.</div></div></div>`;
+            } else {
+                alertsContainer.innerHTML = deficits.map(def => {
+                    const durationText = def.consecutiveDays >= 2 ? `Thiếu liên tiếp ${def.consecutiveDays} ngày gần đây` : `Thiếu ${def.daysBelow}/${def.totalTrackedDays} ngày đã ghi`;
+                    const unitRound = (def.key === 'cal' || def.key === 'calcium' || def.key === 'vitc' || def.key === 'vita') ? 0 : 1;
+                    return `<div class="bg-white rounded-xl p-4 border-l-4 border-rose-500 shadow-xs"><div class="flex items-center justify-between gap-2 mb-1"><span class="font-extrabold text-slate-800 text-base">Thiếu ${def.label}</span><span class="text-xs font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full">Đạt ${def.pct}% chuẩn</span></div><div class="text-xs font-semibold text-amber-700 flex items-center gap-1 mb-2"><i data-lucide="clock" class="w-3.5 h-3.5"></i><span>${durationText}</span></div><p class="text-xs text-slate-600 mb-2">${def.desc}.</p><div class="bg-rose-50/70 rounded-lg p-2.5 text-xs text-slate-700 space-y-1"><div>• Thiếu trung bình/ngày: <strong class="text-rose-700">${def.dailyShortfall.toFixed(unitRound)} ${def.unit}</strong></div><div>• Tổng thiếu (${def.totalTrackedDays} ngày): <strong class="text-rose-700">${def.weeklyTotalShortfall.toFixed(unitRound)} ${def.unit}</strong></div></div></div>`;
+                }).join('');
+            }
+
+            const recContainer = document.getElementById('recommended-foods-container');
+            recContainer.innerHTML = recommendedFoods.length === 0
+                ? `<p class="col-span-full text-sm text-slate-500 italic">Duy trì thực đơn đa dạng như hiện tại để đảm bảo sức khỏe tốt nhất.</p>`
+                : recommendedFoods.map(({ food, matchedNutrients }) => `
+                    <div class="bg-slate-50 hover:bg-emerald-50/50 rounded-xl p-3.5 border border-slate-200 flex flex-col justify-between transition">
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">${food.name}</div>
+                            <div class="text-xs text-slate-500 mt-1">Khẩu phần: 1 ${food.unit} (${food.cal} kcal)</div>
+                            <div class="flex flex-wrap gap-1 mt-2">${matchedNutrients.map(tag => `<span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">${tag}</span>`).join('')}</div>
+                        </div>
+                        <button onclick="quickScheduleForTomorrow('${food.id}')" class="mt-3 w-full py-2 px-3 bg-white hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-300 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i><span>+ Thêm vào thực đơn ngày mai</span></button>
+                    </div>`).join('');
+
+            const isWeek = appState.analysisPeriod === 'week';
+            const currentValues = isWeek ? avg7Days : calculateDayNutrients(member.id, appState.selectedDate);
+            document.getElementById('table-analysis-title').textContent = isWeek ? `Bảng Đối Chiếu Trung Bình 7 Ngày Gần Nhất (${loggedDaysCount} ngày có dữ liệu)` : `Bảng Đối Chiếu Chi Tiết Ngày ${formatDisplayDate(appState.selectedDate)}`;
+
+            document.getElementById('nutrient-comparison-tbody').innerHTML = NUTRIENT_META.map(n => {
+                const target = rda[n.key], actual = currentValues[n.key], diff = actual - target;
+                const pct = target > 0 ? Math.round((actual / target) * 100) : 0;
+                const dec = (n.key === 'cal' || n.key === 'calcium' || n.key === 'vitc' || n.key === 'vita') ? 0 : 1;
+                let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Đạt chuẩn</span>`;
+                let barColor = 'bg-emerald-500';
+                let diffText = `<span class="text-emerald-600 font-semibold">${diff >= 0 ? '+' : ''}${diff.toFixed(dec)} ${n.unit}</span>`;
+                if (pct < 85) { statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Thiếu hụt</span>`; barColor = 'bg-rose-500'; diffText = `<span class="text-rose-600 font-bold">-${Math.abs(diff).toFixed(dec)} ${n.unit}</span>`; }
+                else if (pct > 120) { statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Dư thừa</span>`; barColor = 'bg-amber-500'; diffText = `<span class="text-amber-600 font-bold">+${diff.toFixed(dec)} ${n.unit}</span>`; }
+                return `<tr class="hover:bg-slate-50/80 transition"><td class="py-3.5 px-4"><div class="font-bold text-slate-800">${n.label}</div><div class="text-xs text-slate-400 hidden sm:block">${n.desc}</div></td><td class="py-3.5 px-4 text-right font-extrabold text-slate-800">${actual.toFixed(dec)} ${n.unit}</td><td class="py-3.5 px-4 text-right text-slate-600 font-medium">${target} ${n.unit}</td><td class="py-3.5 px-4 text-right">${diffText}</td><td class="py-3.5 px-4"><div class="flex items-center gap-2"><div class="flex-1 bg-slate-200 rounded-full h-2.5 overflow-hidden"><div class="${barColor} h-2.5 rounded-full" style="width: ${Math.min(100, pct)}%"></div></div><span class="text-xs font-bold w-10 text-right">${pct}%</span></div></td><td class="py-3.5 px-4">${statusBadge}</td></tr>`;
+            }).join('');
+
+            const chartEl = document.getElementById('weekly-chart-container');
+            const maxCal = Math.max(rda.cal * 1.3, ...daysData.map(d => d.nutrients.cal));
+            chartEl.innerHTML = daysData.map(d => {
+                const calVal = Math.round(d.nutrients.cal);
+                const heightPct = maxCal > 0 ? Math.min(100, Math.round((calVal / maxCal) * 100)) : 0;
+                const [, m, day] = d.date.split('-');
+                const isSelected = d.date === appState.selectedDate;
+                let colColor = 'bg-emerald-500';
+                if (calVal === 0) colColor = 'bg-slate-200'; else if (calVal < rda.cal * 0.8) colColor = 'bg-amber-400'; else if (calVal > rda.cal * 1.2) colColor = 'bg-rose-400';
+                return `<div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer" onclick="selectDateFromChart('${d.date}')"><div class="text-xs font-bold text-slate-700 mb-1">${calVal > 0 ? calVal : '-'}</div><div class="w-full max-w-[44px] bg-slate-100 rounded-t-xl h-40 flex items-end overflow-hidden p-0.5 ${isSelected ? 'ring-2 ring-emerald-600' : ''}"><div class="${colColor} w-full rounded-t-lg transition-all duration-300" style="height: ${Math.max(4, heightPct)}%"></div></div><div class="text-xs font-semibold mt-2 ${isSelected ? 'text-emerald-700 font-extrabold' : 'text-slate-500'}">${day}/${m}</div></div>`;
+            }).join('');
+        }
+
+        function renderFoodDatabase() {
+            const query = document.getElementById('db-search-input').value.toLowerCase().trim();
+            const list = appState.foods.filter(f => f.name.toLowerCase().includes(query) || f.category.toLowerCase().includes(query));
+            document.getElementById('food-count-label').textContent = list.length;
+            document.getElementById('food-db-tbody').innerHTML = list.map(f => {
+                const isCustom = f.id.startsWith('custom_');
+                return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3"><div class="font-bold text-slate-800">${f.name}</div><span class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${f.category} • 1 ${f.unit}</span></td><td class="py-2.5 px-2 text-right font-bold text-emerald-700">${f.cal}</td><td class="py-2.5 px-2 text-right font-medium">${f.pro}g</td><td class="py-2.5 px-2 text-right text-slate-600">${f.fiber}g</td><td class="py-2.5 px-2 text-right text-slate-600">${f.calcium}mg</td><td class="py-2.5 px-2 text-right text-slate-600">${f.iron}mg</td><td class="py-2.5 px-2 text-right text-slate-600">${f.vitc}mg</td><td class="py-2.5 px-2 text-center">${isCustom ? `<button onclick="deleteCustomFood('${f.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg" title="Xóa món tự tạo"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : `<span class="text-xs text-slate-300">Chuẩn</span>`}</td></tr>`;
+            }).join('');
+        }
+
+        function renderMembersTab() {
+            document.getElementById('members-list-container').innerHTML = appState.members.map(m => {
+                const rda = getRDAForMember(m);
+                const isSelected = m.id === appState.selectedMemberId;
+                const actText = m.activity === 'light' ? 'Vận động nhẹ' : (m.activity === 'heavy' ? 'Vận động nặng' : 'Vận động trung bình');
+                return `<div class="p-4 rounded-xl border ${isSelected ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="font-extrabold text-slate-800 text-base">${m.name}</span>${isSelected ? '<span class="text-xs font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Đang chọn</span>' : ''}</div><div class="text-xs text-slate-500 mt-0.5">${m.gender === 'male' ? 'Nam' : 'Nữ'} • ${m.age} tuổi • ${actText}</div><div class="flex flex-wrap gap-2 mt-2 text-xs font-semibold text-slate-700"><span class="bg-slate-100 px-2 py-1 rounded">Calo: ${rda.cal} kcal</span><span class="bg-slate-100 px-2 py-1 rounded">Đạm: ${rda.pro}g</span><span class="bg-slate-100 px-2 py-1 rounded">Xơ: ${rda.fiber}g</span><span class="bg-slate-100 px-2 py-1 rounded">Canxi: ${rda.calcium}mg</span><span class="bg-slate-100 px-2 py-1 rounded">Sắt: ${rda.iron}mg</span></div></div><div class="flex items-center gap-2 self-end sm:self-center">${!isSelected ? `<button onclick="selectMember('${m.id}')" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg text-xs font-bold transition">Chọn hồ sơ</button>` : ''}${appState.members.length > 1 ? `<button onclick="deleteMember('${m.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Xóa thành viên"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}</div></div>`;
+            }).join('');
+        }
+
+        // TAB 5: Biểu đồ Tuần / Tháng / Quý & Thực đơn cân bằng
+        function setChartRange(days) {
+            appState.chartRangeDays = days;
+            [7, 30, 90].forEach(d => {
+                const btn = document.getElementById(`range-btn-${d}`);
+                btn.className = d === days
+                    ? 'px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm transition'
+                    : 'px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+            });
+            renderChartsAndBalancedMenusTab();
+            lucide.createIcons();
+        }
+
+        function renderChartsAndBalancedMenusTab() {
+            const member = appState.members.find(m => m.id === appState.selectedMemberId) || appState.members[0];
+            const rda = getRDAForMember(member);
+            const days = appState.chartRangeDays;
+            const labels = [];
+            const series = { cal: [], pro: [], calcium: [], fiber: [] };
+            const sum = { cal: 0, pro: 0, fat: 0, carb: 0, fiber: 0, calcium: 0, iron: 0, vitc: 0, vita: 0 };
+            let activeDays = 0;
+
+            for (let i = days - 1; i >= 0; i--) {
+                const dStr = addDaysToDateStr(appState.selectedDate, -i);
+                const totals = calculateDayNutrients(member.id, dStr);
+                const hasLogs = (appState.logs[`${member.id}_${dStr}`] || []).length > 0;
+                if (hasLogs) {
+                    activeDays++;
+                    NUTRIENT_META.forEach(n => { sum[n.key] += totals[n.key]; });
+                }
+                const step = days <= 7 ? 1 : (days <= 30 ? 3 : 10);
+                if (i % step === 0 || i === 0) {
+                    const [, m, day] = dStr.split('-');
+                    labels.push(`${day}/${m}`);
+                    series.cal.push(Math.round((totals.cal / rda.cal) * 100));
+                    series.pro.push(Math.round((totals.pro / rda.pro) * 100));
+                    series.calcium.push(Math.round((totals.calcium / rda.calcium) * 100));
+                    series.fiber.push(Math.round((totals.fiber / rda.fiber) * 100));
+                }
+            }
+
+            const div = activeDays > 0 ? activeDays : 1;
+            const deltas = NUTRIENT_META.map(n => Math.round(((sum[n.key] / div) / rda[n.key]) * 100) - 100);
+            document.getElementById('delta-chart-title').textContent = `Chênh Lệch Thiếu (-) / Thừa (+) ${days} Ngày — ${member.name} (${activeDays} ngày có dữ liệu)`;
+
+            if (typeof Chart !== 'undefined') {
+                const barCtx = document.getElementById('delta-bar-chart').getContext('2d');
+                if (deltaBarChartInstance) deltaBarChartInstance.destroy();
+                deltaBarChartInstance = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: NUTRIENT_META.map(n => n.label.split(' ')[0]),
+                        datasets: [{
+                            label: 'Chênh lệch % so với chuẩn',
+                            data: deltas,
+                            backgroundColor: deltas.map(v => v < -15 ? '#f43f5e' : (v > 20 ? '#f59e0b' : '#10b981')),
+                            borderRadius: 6
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => `${v}%` } } } }
+                });
+
+                const lineCtx = document.getElementById('trend-line-chart').getContext('2d');
+                if (trendLineChartInstance) trendLineChartInstance.destroy();
+                trendLineChartInstance = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Calo %', data: series.cal, borderColor: '#059669', tension: 0.25 },
+                            { label: 'Đạm %', data: series.pro, borderColor: '#2563eb', tension: 0.25 },
+                            { label: 'Canxi %', data: series.calcium, borderColor: '#d97706', tension: 0.25 },
+                            { label: 'Xơ %', data: series.fiber, borderColor: '#7c3aed', tension: 0.25 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => `${v}%` } } } }
+                });
+            }
+
+            const listEl = document.getElementById('balanced-menus-list');
+            if (!appState.savedBalancedMenus.length) {
+                listEl.innerHTML = `<div class="col-span-full text-sm text-slate-500 italic bg-slate-50 p-4 rounded-xl border border-slate-200">Chưa có thực đơn cân bằng nào được lưu. Nhấn "Lưu thực đơn ngày này" hoặc "Tạo & lưu thực đơn cân bằng tự động".</div>`;
+                return;
+            }
+            listEl.innerHTML = appState.savedBalancedMenus.map(menu => `
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-slate-800 text-sm">${menu.name}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">${menu.items.length} món • ~${menu.totalCal} kcal • Lưu ${menu.savedDate}</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="applyBalancedMenu('${menu.id}')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition">Áp dụng ngày đang chọn</button>
+                        <button onclick="deleteBalancedMenu('${menu.id}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveCurrentDayAsBalancedMenu() {
+            const logs = appState.logs[`${appState.selectedMemberId}_${appState.selectedDate}`] || [];
+            if (!logs.length) { showToast('Ngày đang chọn chưa có món ăn để lưu.', 'error'); return; }
+            const totals = calculateDayNutrients(appState.selectedMemberId, appState.selectedDate);
+            appState.savedBalancedMenus.unshift({
+                id: `menu_${Date.now()}`,
+                name: `Thực đơn ${formatDisplayDate(appState.selectedDate)}`,
+                savedDate: getTodayStr(),
+                totalCal: Math.round(totals.cal),
+                items: logs.map(({ mealType, foodId, quantity }) => ({ mealType, foodId, quantity }))
+            });
+            saveState();
+            renderChartsAndBalancedMenusTab();
+            lucide.createIcons();
+            showToast('Đã lưu thực đơn cân bằng!', 'success');
+        }
+
+        function autoBuildBalancedMenu() {
+            const items = [
+                { mealType: 'sang', foodId: 'f2', quantity: 1 },
+                { mealType: 'sang', foodId: 'f13', quantity: 1 },
+                { mealType: 'sang', foodId: 'f28', quantity: 1 },
+                { mealType: 'trua', foodId: 'f1', quantity: 1.5 },
+                { mealType: 'trua', foodId: 'f19', quantity: 1 },
+                { mealType: 'trua', foodId: 'f23', quantity: 1 },
+                { mealType: 'toi', foodId: 'f1', quantity: 1 },
+                { mealType: 'toi', foodId: 'f16', quantity: 1 },
+                { mealType: 'toi', foodId: 'f22', quantity: 1 },
+                { mealType: 'phu', foodId: 'f33', quantity: 1 },
+                { mealType: 'phu', foodId: 'f29', quantity: 1 }
+            ];
+            const cal = items.reduce((s, it) => {
+                const f = appState.foods.find(x => x.id === it.foodId);
+                return s + (f ? f.cal * it.quantity : 0);
+            }, 0);
+            appState.savedBalancedMenus.unshift({
+                id: `menu_auto_${Date.now()}`,
+                name: 'Thực đơn mẫu cân bằng (Đạm + Canxi + Xơ)',
+                savedDate: getTodayStr(),
+                totalCal: Math.round(cal),
+                items
+            });
+            saveState();
+            renderChartsAndBalancedMenusTab();
+            lucide.createIcons();
+            showToast('Đã tạo & lưu thực đơn cân bằng tự động!', 'success');
+        }
+
+        function applyBalancedMenu(menuId) {
+            const menu = appState.savedBalancedMenus.find(m => m.id === menuId);
+            if (!menu) return;
+            const key = `${appState.selectedMemberId}_${appState.selectedDate}`;
+            appState.logs[key] = menu.items.map((it, i) => ({ id: `bal_${Date.now()}_${i}`, ...it }));
+            saveState();
+            renderAll();
+            showToast(`Đã áp dụng "${menu.name}" cho ngày ${formatDisplayDate(appState.selectedDate)}!`, 'success');
+        }
+
+        function deleteBalancedMenu(menuId) {
+            appState.savedBalancedMenus = appState.savedBalancedMenus.filter(m => m.id !== menuId);
+            saveState();
+            renderChartsAndBalancedMenusTab();
+            lucide.createIcons();
+        }
+
+        // TAB 6: Nhắc 8 mốc & PowerShell
+        function getPowerShellScript() {
+            const times = MEAL_SLOTS.join(', ');
+            return `$HtmlPath = "D:\\meo_nhabep\\Sổ_Tay_Dinh_Dưỡng_2.html"
+$Times = @(${MEAL_SLOTS.map(t => `"${t}"`).join(', ')})
+$TaskPrefix = "SoTayDinhDuong_BuaAn"
+
+foreach ($t in $Times) {
+    $parts = $t.Split(":")
+    $taskName = "${TaskPrefix}_$($parts[0])$($parts[1])"
+    $action = New-ScheduledTaskAction -Execute "msedge.exe" -Argument "file:///$($HtmlPath -replace '\\\\','/')"
+    $trigger = New-ScheduledTaskTrigger -Daily -At $t
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
+}
+Write-Host "Da dat lich thanh cong 8 bua an: ${times}" -ForegroundColor Green`;
+        }
+
+        function renderRemindersTab() {
+            const dot = document.getElementById('reminder-status-dot');
+            dot.className = `w-2.5 h-2.5 rounded-full ${appState.reminderSettings.enabled ? 'bg-emerald-500' : 'bg-slate-400'}`;
+            const labels = ['Bữa sáng sớm', 'Ăn sáng / Sữa', 'Phụ sáng', 'Bữa trưa', 'Phụ chiều', 'Bữa tối sớm', 'Bữa tối', 'Phụ tối'];
+            document.getElementById('meal-slots-grid').innerHTML = MEAL_SLOTS.map((slot, i) => {
+                const active = appState.reminderSettings.slots.includes(slot);
+                return `<button onclick="toggleMealSlot('${slot}')" class="p-3.5 rounded-xl border text-left transition ${active ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-slate-50 opacity-60'}"><div class="flex items-center justify-between"><span class="text-lg font-extrabold text-slate-800">${slot}</span><span class="text-xs font-bold ${active ? 'text-emerald-700' : 'text-slate-500'}">${active ? 'Bật' : 'Tắt'}</span></div><div class="text-xs text-slate-500 mt-1">${labels[i]}</div></button>`;
+            }).join('');
+            document.getElementById('powershell-code-block').textContent = getPowerShellScript();
+        }
+
+        function toggleMealSlot(slot) {
+            const slots = appState.reminderSettings.slots;
+            if (slots.includes(slot)) appState.reminderSettings.slots = slots.filter(s => s !== slot);
+            else appState.reminderSettings.slots = [...slots, slot].sort();
+            saveState();
+            renderRemindersTab();
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) { showToast('Trình duyệt không hỗ trợ Notification API.', 'error'); return; }
+            Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Đã cấp quyền thông báo trình duyệt!' : 'Thông báo chưa được cấp quyền.', p === 'granted' ? 'success' : 'info'));
+        }
+
+        function playChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = 740;
+                gain.gain.value = 0.08;
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start();
+                setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+            } catch (_) {}
+        }
+
+        function testMealReminder() {
+            playChime();
+            showToast('🍽️ Đến giờ bữa ăn! Hãy mở Sổ Tay Dinh Dưỡng để ghi chép.', 'info');
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('Sổ Tay Dinh Dưỡng', { body: 'Đến giờ bữa ăn rồi, nhớ ghi chép để cân bằng dinh dưỡng nhé!' });
+            }
+        }
+
+        function checkMealReminderTick() {
+            if (!appState.reminderSettings.enabled) return;
+            const now = new Date();
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const fireKey = `${getTodayStr()}_${hhmm}`;
+            if (appState.reminderSettings.slots.includes(hhmm) && appState.reminderSettings.lastFiredKey !== fireKey) {
+                appState.reminderSettings.lastFiredKey = fireKey;
+                saveState();
+                testMealReminder();
+            }
+        }
+
+        function copyPowerShellScript() {
+            navigator.clipboard?.writeText(getPowerShellScript()).then(() => showToast('Đã sao chép mã PowerShell!', 'success'));
+        }
+
+        // Sự kiện chung
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-600', 'text-emerald-700', 'font-bold');
+                btn.classList.add('border-transparent', 'text-slate-500', 'font-semibold');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-500', 'font-semibold');
+            activeBtn.classList.add('border-emerald-600', 'text-emerald-700', 'font-bold');
+            if (tabName === 'analysis') renderAnalysisTab();
+            if (tabName === 'charts') renderChartsAndBalancedMenusTab();
+            if (tabName === 'reminders') renderRemindersTab();
+            lucide.createIcons();
+        }
+
+        function handleMemberChange() { appState.selectedMemberId = document.getElementById('member-select').value; saveState(); renderAll(); }
+        function selectMember(id) { appState.selectedMemberId = id; saveState(); renderAll(); showToast('Đã chuyển sang hồ sơ thành viên mới.', 'success'); }
+        function handleDateChange() { const val = document.getElementById('date-picker').value; if (val) { appState.selectedDate = val; renderAll(); } }
+        function changeDate(offsetDays) { appState.selectedDate = addDaysToDateStr(appState.selectedDate, offsetDays); renderAll(); }
+        function selectDateFromChart(dateStr) { appState.selectedDate = dateStr; setAnalysisPeriod('day'); renderHeaderSelectors(); }
+
+        function setAnalysisPeriod(period) {
+            appState.analysisPeriod = period;
+            const btnDay = document.getElementById('period-btn-day'), btnWeek = document.getElementById('period-btn-week');
+            if (period === 'day') {
+                btnDay.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm transition';
+                btnWeek.className = 'px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnWeek.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm transition';
+                btnDay.className = 'px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+            }
+            renderAnalysisTab();
+            lucide.createIcons();
+        }
+
+        function adjustQuantity(delta) { const input = document.getElementById('food-quantity'); input.value = Math.max(0.1, Math.round(((parseFloat(input.value) || 1) + delta) * 10) / 10); updateSelectedFoodPreview(); }
+        function setQuantity(val) { document.getElementById('food-quantity').value = val; updateSelectedFoodPreview(); }
+
+        function handleAddMealLog(e) {
+            e.preventDefault();
+            const mealType = document.querySelector('input[name="mealType"]:checked').value;
+            const foodId = document.getElementById('food-select').value;
+            const quantity = parseFloat(document.getElementById('food-quantity').value);
+            if (!foodId || quantity <= 0) { showToast('Vui lòng chọn món ăn và số lượng hợp lệ.', 'error'); return; }
+            const logKey = `${appState.selectedMemberId}_${appState.selectedDate}`;
+            if (!appState.logs[logKey]) appState.logs[logKey] = [];
+            appState.logs[logKey].push({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, mealType, foodId, quantity });
+            saveState(); renderAll(); showToast('Đã lưu món ăn vào nhật ký!', 'success');
+        }
+
+        function deleteMealLog(entryId) {
+            const logKey = `${appState.selectedMemberId}_${appState.selectedDate}`;
+            if (appState.logs[logKey]) { appState.logs[logKey] = appState.logs[logKey].filter(item => item.id !== entryId); saveState(); renderAll(); showToast('Đã xóa món ăn khỏi bữa.', 'info'); }
+        }
+
+        function copyYesterdayMenu() {
+            const yesterday = addDaysToDateStr(appState.selectedDate, -1);
+            const yLogs = appState.logs[`${appState.selectedMemberId}_${yesterday}`] || [];
+            if (!yLogs.length) { showToast('Ngày hôm trước chưa có dữ liệu thực đơn để sao chép.', 'error'); return; }
+            const tKey = `${appState.selectedMemberId}_${appState.selectedDate}`;
+            if (!appState.logs[tKey]) appState.logs[tKey] = [];
+            yLogs.forEach((item, idx) => appState.logs[tKey].push({ id: `copy_${Date.now()}_${idx}`, mealType: item.mealType, foodId: item.foodId, quantity: item.quantity }));
+            saveState(); renderAll(); showToast(`Đã chép ${yLogs.length} món từ ngày ${formatDisplayDate(yesterday)} sang!`, 'success');
+        }
+
+        function quickScheduleForTomorrow(foodId) {
+            const tomorrow = addDaysToDateStr(appState.selectedDate, 1);
+            const tKey = `${appState.selectedMemberId}_${tomorrow}`;
+            if (!appState.logs[tKey]) appState.logs[tKey] = [];
+            const food = appState.foods.find(f => f.id === foodId);
+            appState.logs[tKey].push({ id: `rec_${Date.now()}`, mealType: food && food.category === 'Trái cây & Phụ' ? 'phu' : 'trua', foodId, quantity: 1 });
+            saveState(); showToast(`Đã thêm "${food.name}" vào thực đơn ngày mai (${formatDisplayDate(tomorrow)})!`, 'success');
+        }
+
+        function handleCreateCustomFood(e) {
+            e.preventDefault();
+            const newFood = {
+                id: `custom_${Date.now()}`, name: document.getElementById('nf-name').value.trim(),
+                category: document.getElementById('nf-category').value, unit: document.getElementById('nf-unit').value.trim(),
+                cal: parseFloat(document.getElementById('nf-cal').value) || 0, pro: parseFloat(document.getElementById('nf-pro').value) || 0,
+                fat: parseFloat(document.getElementById('nf-fat').value) || 0, carb: parseFloat(document.getElementById('nf-carb').value) || 0,
+                fiber: parseFloat(document.getElementById('nf-fiber').value) || 0, calcium: parseFloat(document.getElementById('nf-calcium').value) || 0,
+                iron: parseFloat(document.getElementById('nf-iron').value) || 0, vitc: parseFloat(document.getElementById('nf-vitc').value) || 0,
+                vita: parseFloat(document.getElementById('nf-vita').value) || 0
+            };
+            appState.foods.unshift(newFood); saveState(); e.target.reset(); renderAll(); showToast(`Đã thêm món "${newFood.name}" vào kho dữ liệu!`, 'success');
+        }
+
+        function deleteCustomFood(foodId) {
+            openConfirmModal('Xóa món ăn khỏi kho', 'Bạn có chắc chắn muốn xóa món ăn tự tạo này khỏi danh mục?', () => {
+                appState.foods = appState.foods.filter(f => f.id !== foodId); saveState(); renderAll(); showToast('Đã xóa món ăn.', 'info');
+            });
+        }
+
+        function handleCreateMember(e) {
+            e.preventDefault();
+            const newMember = {
+                id: `m_${Date.now()}`, name: document.getElementById('nm-name').value.trim(),
+                gender: document.getElementById('nm-gender').value, age: parseInt(document.getElementById('nm-age').value, 10) || 30,
+                activity: document.getElementById('nm-activity').value
+            };
+            appState.members.push(newMember); appState.selectedMemberId = newMember.id; saveState(); e.target.reset(); renderAll(); showToast(`Đã tạo hồ sơ cho "${newMember.name}"!`, 'success');
+        }
+
+        function deleteMember(memberId) {
+            openConfirmModal('Xóa hồ sơ thành viên', 'Toàn bộ lịch sử ăn uống của thành viên này cũng sẽ bị xóa. Bạn chắc chắn chứ?', () => {
+                appState.members = appState.members.filter(m => m.id !== memberId);
+                if (appState.selectedMemberId === memberId) appState.selectedMemberId = appState.members[0].id;
+                saveState(); renderAll(); showToast('Đã xóa hồ sơ thành viên.', 'info');
+            });
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify({
+                app: 'SoTayDinhDuong_VDD_WHO', exportedAt: new Date().toISOString(),
+                members: appState.members, foods: appState.foods, logs: appState.logs,
+                savedBalancedMenus: appState.savedBalancedMenus, reminderSettings: appState.reminderSettings
+            }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `sotay_dinhduong_${getTodayStr()}.json`; a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã tải tệp sao lưu JSON về máy!', 'success');
+        }
+
+        function importData(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    const data = imported.data && typeof imported.data === 'object' ? imported.data : imported;
+                    if (Array.isArray(data.members) && data.logs && typeof data.logs === 'object') {
+                        appState.members = data.members;
+                        if (Array.isArray(data.foods) && data.foods.length) appState.foods = data.foods;
+                        appState.logs = data.logs;
+                        if (Array.isArray(data.savedBalancedMenus)) appState.savedBalancedMenus = data.savedBalancedMenus;
+                        if (data.reminderSettings) appState.reminderSettings = { ...appState.reminderSettings, ...data.reminderSettings };
+                        appState.selectedMemberId = appState.members[0].id;
+                        saveState(); renderAll();
+                        showToast('Khôi phục dữ liệu từ file JSON thành công!', 'success');
+                    } else {
+                        showToast('Tệp JSON thiếu trường members hoặc logs.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Lỗi đọc JSON: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+            event.target.value = '';
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = { success: 'bg-emerald-800 text-white border-emerald-600', error: 'bg-rose-700 text-white border-rose-500', info: 'bg-slate-800 text-white border-slate-600' };
+            toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(10px)'; setTimeout(() => toast.remove(), 300); }, 3500);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+            document.getElementById('confirm-cancel-btn').onclick = close;
+            document.getElementById('confirm-ok-btn').onclick = () => { close(); onConfirm(); };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+            setInterval(checkMealReminderTick, 30000);
+        });
+    </script>
+<!-- PATCH_STD_VN_START -->
+<script>(function(){const K='STD_VN_HISTORY_V2',S='STD_VN_SEED_2026_12_20',B64='ewogICJhcHAiOiAiU29UYXlEaW5oRHVvbmdfVkREX1dITyIsCiAgImV4cG9ydGVkQXQiOiAiMjAyNi0xMi0yMFQwODo1MjoxNS43NDhaIiwKICAibWVtYmVycyI6IFsKICAgIHsKICAgICAgImlkIjogIm1fMTc5Nzc1NjQ2MDY1MyIsCiAgICAgICJuYW1lIjogIkLhu5EgxJDhuqFpIG5pw6puIiwKICAgICAgImdlbmRlciI6ICJtYWxlIiwKICAgICAgImFnZSI6IDU1LAogICAgICAiYWN0aXZpdHkiOiAibW9kZXJhdGUiCiAgICB9LAogICAgewogICAgICAiaWQiOiAibV8xNzk3NzU2NDc5NzMyIiwKICAgICAgIm5hbWUiOiAiTeG6uSIsCiAgICAgICJnZW5kZXIiOiAiZmVtYWxlIiwKICAgICAgImFnZSI6IDQ1LAogICAgICAiYWN0aXZpdHkiOiAiaGVhdnkiCiAgICB9LAogICAgewogICAgICAiaWQiOiAibV8xNzk3NzU2NTIzNTk2IiwKICAgICAgIm5hbWUiOiAiw5RuZyBCw6AgY2FvIHR14buVaSIsCiAgICAgICJnZW5kZXIiOiAibWFsZSIsCiAgICAgICJhZ2UiOiA4MywKICAgICAgImFjdGl2aXR5IjogImxpZ2h0IgogICAgfSwKICAgIHsKICAgICAgImlkIjogIm1fMTc5Nzc1NjU0NzUxNyIsCiAgICAgICJuYW1lIjogIkLDoCBjYW8gdHXhu5VpIiwKICAgICAgImdlbmRlciI6ICJmZW1hbGUiLAogICAgICAiYWdlIjogNzksCiAgICAgICJhY3Rpdml0eSI6ICJsaWdodCIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJtXzE3OTc3NTY1ODY3MDAiLAogICAgICAibmFtZSI6ICJOZ8OibiBBbiIsCiAgICAgICJnZW5kZXIiOiAiZmVtYWxlIiwKICAgICAgImFnZSI6IDEzLAogICAgICAiYWN0aXZpdHkiOiAibGlnaHQiCiAgICB9LAogICAgewogICAgICAiaWQiOiAibV8xNzk3NzU2NjE2ODUyIiwKICAgICAgIm5hbWUiOiAiQsOtY2ggTmfhu41jIiwKICAgICAgImdlbmRlciI6ICJmZW1hbGUiLAogICAgICAiYWdlIjogNywKICAgICAgImFjdGl2aXR5IjogImxpZ2h0IgogICAgfSwKICAgIHsKICAgICAgImlkIjogIm1fMTc5Nzc1NjY1MjEzMiIsCiAgICAgICJuYW1lIjogIk1pbmggQ2jDonUiLAogICAgICAiZ2VuZGVyIjogImZlbWFsZSIsCiAgICAgICJhZ2UiOiAxMSwKICAgICAgImFjdGl2aXR5IjogImxpZ2h0IgogICAgfQogIF0sCiAgImZvb2RzIjogWwogICAgewogICAgICAiaWQiOiAiZjEiLAogICAgICAibmFtZSI6ICJDxqFtIHRy4bqvbmcgKDEgYsOhdCB24burYSB+MTUwZykiLAogICAgICAiY2F0ZWdvcnkiOiAiVGluaCBi4buZdCIsCiAgICAgICJ1bml0IjogIkLDoXQiLAogICAgICAiY2FsIjogMjAwLAogICAgICAicHJvIjogNC4yLAogICAgICAiZmF0IjogMC40LAogICAgICAiY2FyYiI6IDQ0LAogICAgICAiZmliZXIiOiAwLjYsCiAgICAgICJjYWxjaXVtIjogMTUsCiAgICAgICJpcm9uIjogMC44LAogICAgICAidml0YyI6IDAsCiAgICAgICJ2aXRhIjogMAogICAgfSwKICAgIHsKICAgICAgImlkIjogImYyIiwKICAgICAgIm5hbWUiOiAiQ8ahbSBn4bqhbyBs4bupdCAoMSBiw6F0IHbhu6thIH4xNTBnKSIsCiAgICAgICJjYXRlZ29yeSI6ICJUaW5oIGLhu5l0IiwKICAgICAgInVuaXQiOiAiQsOhdCIsCiAgICAgICJjYWwiOiAxNzAsCiAgICAgICJwcm8iOiA0LAogICAgICAiZmF0IjogMS40LAogICAgICAiY2FyYiI6IDM2LAogICAgICAiZmliZXIiOiAyLjgsCiAgICAgICJjYWxjaXVtIjogMjAsCiAgICAgICJpcm9uIjogMS4xLAogICAgICAidml0YyI6IDAsCiAgICAgICJ2aXRhIjogMAogICAgfSwKICAgIHsKICAgICAgImlkIjogImYzIiwKICAgICAgIm5hbWUiOiAiUGjhu58gYsOyIHTDoWkgY2jDrW4gKDEgdMO0IMSR4bqneSDEkeG7pykiLAogICAgICAiY2F0ZWdvcnkiOiAiVGluaCBi4buZdCIsCiAgICAgICJ1bml0IjogIlTDtCIsCiAgICAgICJjYWwiOiA0NTAsCiAgICAgICJwcm8iOiAyNCwKICAgICAgImZhdCI6IDEyLAogICAgICAiY2FyYiI6IDYwLAogICAgICAiZmliZXIiOiAyLAogICAgICAiY2FsY2l1bSI6IDQ1LAogICAgICAiaXJvbiI6IDMuOCwKICAgICAgInZpdGMiOiA4LAogICAgICAidml0YSI6IDQ1CiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjQiLAogICAgICAibmFtZSI6ICJCw7puIHJpw6p1IGN1YSDEkeG7k25nICgxIHTDtCkiLAogICAgICAiY2F0ZWdvcnkiOiAiVGluaCBi4buZdCIsCiAgICAgICJ1bml0IjogIlTDtCIsCiAgICAgICJjYWwiOiA0MTAsCiAgICAgICJwcm8iOiAyMSwKICAgICAgImZhdCI6IDExLAogICAgICAiY2FyYiI6IDU2LAogICAgICAiZmliZXIiOiAzLjIsCiAgICAgICJjYWxjaXVtIjogMzIwLAogICAgICAiaXJvbiI6IDMuNSwKICAgICAgInZpdGMiOiAxNSwKICAgICAgInZpdGEiOiAxMTAKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJmNSIsCiAgICAgICJuYW1lIjogIkLDum4gY2jhuqMgSMOgIE7hu5lpICgxIHN14bqldCkiLAogICAgICAiY2F0ZWdvcnkiOiAiVGluaCBi4buZdCIsCiAgICAgICJ1bml0IjogIlN14bqldCIsCiAgICAgICJjYWwiOiA1MjAsCiAgICAgICJwcm8iOiAyNSwKICAgICAgImZhdCI6IDIwLAogICAgICAiY2FyYiI6IDU4LAogICAgICAiZmliZXIiOiAzLAogICAgICAiY2FsY2l1bSI6IDQwLAogICAgICAiaXJvbiI6IDIuNSwKICAgICAgInZpdGMiOiAxMiwKICAgICAgInZpdGEiOiA2MAogICAgfSwKICAgIHsKICAgICAgImlkIjogImY2IiwKICAgICAgIm5hbWUiOiAiQsOhbmggbcOsIHRy4bupbmcg4buRcCBsYSAoMSDhu5UpIiwKICAgICAgImNhdGVnb3J5IjogIlRpbmggYuG7mXQiLAogICAgICAidW5pdCI6ICLhu5QiLAogICAgICAiY2FsIjogMzgwLAogICAgICAicHJvIjogMTQuNSwKICAgICAgImZhdCI6IDE0LAogICAgICAiY2FyYiI6IDQ4LAogICAgICAiZmliZXIiOiAyLjIsCiAgICAgICJjYWxjaXVtIjogNTUsCiAgICAgICJpcm9uIjogMi40LAogICAgICAidml0YyI6IDUsCiAgICAgICJ2aXRhIjogMTQwCiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjciLAogICAgICAibmFtZSI6ICJYw7RpIHjDqW8gLyBYw7RpIMSR4buXIHhhbmggKDEgZ8OzaSB24burYSkiLAogICAgICAiY2F0ZWdvcnkiOiAiVGluaCBi4buZdCIsCiAgICAgICJ1bml0IjogIkfDs2kiLAogICAgICAiY2FsIjogMzkwLAogICAgICAicHJvIjogOS41LAogICAgICAiZmF0IjogOC41LAogICAgICAiY2FyYiI6IDY4LAogICAgICAiZmliZXIiOiAzLjUsCiAgICAgICJjYWxjaXVtIjogMzAsCiAgICAgICJpcm9uIjogMS44LAogICAgICAidml0YyI6IDAsCiAgICAgICJ2aXRhIjogMTAKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJmOCIsCiAgICAgICJuYW1lIjogIktob2FpIGxhbmcgbHXhu5ljICgxIGPhu6cgduG7q2EgfjE1MGcpIiwKICAgICAgImNhdGVnb3J5IjogIlRpbmggYuG7mXQiLAogICAgICAidW5pdCI6ICJD4bunIiwKICAgICAgImNhbCI6IDEzMCwKICAgICAgInBybyI6IDIsCiAgICAgICJmYXQiOiAwLjIsCiAgICAgICJjYXJiIjogMzAsCiAgICAgICJmaWJlciI6IDQuNSwKICAgICAgImNhbGNpdW0iOiA0NSwKICAgICAgImlyb24iOiAwLjksCiAgICAgICJ2aXRjIjogMjIsCiAgICAgICJ2aXRhIjogOTYwCiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjkiLAogICAgICAibmFtZSI6ICJUaOG7i3QgbOG7o24ga2hvIHTDoHUgLyBraG8gdGnDqnUgKDEwMGcpIiwKICAgICAgImNhdGVnb3J5IjogIlRo4buLdCAmIFRy4bupbmciLAogICAgICAidW5pdCI6ICJM4bqhbmcgKDEwMGcpIiwKICAgICAgImNhbCI6IDI2MCwKICAgICAgInBybyI6IDE5LAogICAgICAiZmF0IjogMTkuNSwKICAgICAgImNhcmIiOiAyLjUsCiAgICAgICJmaWJlciI6IDAsCiAgICAgICJjYWxjaXVtIjogMTIsCiAgICAgICJpcm9uIjogMS42LAogICAgICAidml0YyI6IDAsCiAgICAgICJ2aXRhIjogMTUKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJmMTAiLAogICAgICAibmFtZSI6ICJUaOG7i3QgbOG7o24gbuG6oWMgbHXhu5ljIC8gcmFuZyAoMTAwZykiLAogICAgICAiY2F0ZWdvcnkiOiAiVGjhu4t0ICYgVHLhu6luZyIsCiAgICAgICJ1bml0IjogIkzhuqFuZyAoMTAwZykiLAogICAgICAiY2FsIjogMTkwLAogICAgICAicHJvIjogMjIsCiAgICAgICJmYXQiOiAxMSwKICAgICAgImNhcmIiOiAwLAogICAgICAiZmliZXIiOiAwLAogICAgICAiY2FsY2l1bSI6IDEwLAogICAgICAiaXJvbiI6IDEuOCwKICAgICAgInZpdGMiOiAwLAogICAgICAidml0YSI6IDEwCiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjExIiwKICAgICAgIm5hbWUiOiAiVGjhu4t0IGfDoCB0YSBsdeG7mWMgLyByYW5nIGfhu6tuZyAoMTAwZykiLAogICAgICAiY2F0ZWdvcnkiOiAiVGjhu4t0ICYgVHLhu6luZyIsCiAgICAgICJ1bml0IjogIkzhuqFuZyAoMTAwZykiLAogICAgICAiY2FsIjogMTk1LAogICAgICAicHJvIjogMjQuNSwKICAgICAgImZhdCI6IDEwLjUsCiAgICAgICJjYXJiIjogMCwKICAgICAgImZpYmVyIjogMCwKICAgICAgImNhbGNpdW0iOiAxNSwKICAgICAgImlyb24iOiAxLjQsCiAgICAgICJ2aXRjIjogMCwKICAgICAgInZpdGEiOiAzNQogICAgfSwKICAgIHsKICAgICAgImlkIjogImYxMiIsCiAgICAgICJuYW1lIjogIlRo4buLdCBiw7IgeMOgbyBow6BuaCBj4bqnbiAvIGzDumMgbOG6r2MgKDEwMGcpIiwKICAgICAgImNhdGVnb3J5IjogIlRo4buLdCAmIFRy4bupbmciLAogICAgICAidW5pdCI6ICJM4bqhbmcgKDEwMGcpIiwKICAgICAgImNhbCI6IDIxMCwKICAgICAgInBybyI6IDIzLAogICAgICAiZmF0IjogMTEuNSwKICAgICAgImNhcmIiOiAzLAogICAgICAiZmliZXIiOiAxLjIsCiAgICAgICJjYWxjaXVtIjogMTgsCiAgICAgICJpcm9uIjogMy42LAogICAgICAidml0YyI6IDgsCiAgICAgICJ2aXRhIjogMzAKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJmMTMiLAogICAgICAibmFtZSI6ICJUcuG7qW5nIGfDoCByw6FuIC8g4buRcCBsYSAoMSBxdeG6oykiLAogICAgICAiY2F0ZWdvcnkiOiAiVGjhu4t0ICYgVHLhu6luZyIsCiAgICAgICJ1bml0IjogIlF14bqjIiwKICAgICAgImNhbCI6IDExMCwKICAgICAgInBybyI6IDcsCiAgICAgICJmYXQiOiA4LjgsCiAgICAgICJjYXJiIjogMC42LAogICAgICAiZmliZXIiOiAwLAogICAgICAiY2FsY2l1bSI6IDI4LAogICAgICAiaXJvbiI6IDEuMywKICAgICAgInZpdGMiOiAwLAogICAgICAidml0YSI6IDE2MAogICAgfSwKICAgIHsKICAgICAgImlkIjogImYxNCIsCiAgICAgICJuYW1lIjogIlRy4bupbmcgduG7i3QgbOG7mW4gKDEgcXXhuqMpIiwKICAgICAgImNhdGVnb3J5IjogIlRo4buLdCAmIFRy4bupbmciLAogICAgICAidW5pdCI6ICJRdeG6oyIsCiAgICAgICJjYWwiOiAxODIsCiAgICAgICJwcm8iOiAxMy42LAogICAgICAiZmF0IjogMTIuNCwKICAgICAgImNhcmIiOiA0LAogICAgICAiZmliZXIiOiAwLAogICAgICAiY2FsY2l1bSI6IDgyLAogICAgICAiaXJvbiI6IDMuMiwKICAgICAgInZpdGMiOiAyLAogICAgICAidml0YSI6IDQzNQogICAgfSwKICAgIHsKICAgICAgImlkIjogImYxNSIsCiAgICAgICJuYW1lIjogIkdpw7IgbOG7pWEgLyBDaOG6oyBxdeG6vyAoMTAwZykiLAogICAgICAiY2F0ZWdvcnkiOiAiVGjhu4t0ICYgVHLhu6luZyIsCiAgICAgICJ1bml0IjogIkzhuqFuZyAoMTAwZykiLAogICAgICAiY2FsIjogMjM1LAogICAgICAicHJvIjogMjEuNSwKICAgICAgImZhdCI6IDE2LAogICAgICAiY2FyYiI6IDEsCiAgICAgICJmaWJlciI6IDAsCiAgICAgICJjYWxjaXVtIjogMTQsCiAgICAgICJpcm9uIjogMS4yLAogICAgICAidml0YyI6IDAsCiAgICAgICJ2aXRhIjogNQogICAgfSwKICAgIHsKICAgICAgImlkIjogImYxNiIsCiAgICAgICJuYW1lIjogIkPDoSB0aHUgLyBDw6EgbuG7pWMga2hvIHThu5kgKDEga2jDumMgfjEwMGcpIiwKICAgICAgImNhdGVnb3J5IjogIkPDoSAmIEjhuqNpIHPhuqNuIiwKICAgICAgInVuaXQiOiAiS2jDumMgKDEwMGcpIiwKICAgICAgImNhbCI6IDE4NSwKICAgICAgInBybyI6IDIxLAogICAgICAiZmF0IjogMTAuMiwKICAgICAgImNhcmIiOiAyLAogICAgICAiZmliZXIiOiAwLAogICAgICAiY2FsY2l1bSI6IDQ1LAogICAgICAiaXJvbiI6IDEuNSwKICAgICAgInZpdGMiOiAwLAogICAgICAidml0YSI6IDU1CiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjE3IiwKICAgICAgIm5hbWUiOiAiQ8OhIGNow6lwIC8gQ8OhIHLDtCBwaGkgcsOhbiBob+G6t2MgaOG6pXAgKDEwMGcpIiwKICAgICAgImNhdGVnb3J5IjogIkPDoSAmIEjhuqNpIHPhuqNuIiwKICAgICAgInVuaXQiOiAiTOG6oW5nICgxMDBnKSIsCiAgICAgICJjYWwiOiAxNjUsCiAgICAgICJwcm8iOiAyMCwKICAgICAgImZhdCI6IDksCiAgICAgICJjYXJiIjogMC41LAogICAgICAiZmliZXIiOiAwLAogICAgICAiY2FsY2l1bSI6IDY1LAogICAgICAiaXJvbiI6IDEuMywKICAgICAgInZpdGMiOiAwLAogICAgICAidml0YSI6IDQwCiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjE4IiwKICAgICAgIm5hbWUiOiAiVMO0bSDEkeG7k25nIC8gVMO0bSBzw7ogcmFuZyAoMTAwZykiLAogICAgICAiY2F0ZWdvcnkiOiAiQ8OhICYgSOG6o2kgc+G6o24iLAogICAgICAidW5pdCI6ICJM4bqhbmcgKDEwMGcpIiwKICAgICAgImNhbCI6IDEzNSwKICAgICAgInBybyI6IDIxLjUsCiAgICAgICJmYXQiOiA0LjUsCiAgICAgICJjYXJiIjogMS41LAogICAgICAiZmliZXIiOiAwLAogICAgICAiY2FsY2l1bSI6IDMyMCwKICAgICAgImlyb24iOiAyLjIsCiAgICAgICJ2aXRjIjogMCwKICAgICAgInZpdGEiOiA2MAogICAgfSwKICAgIHsKICAgICAgImlkIjogImYxOSIsCiAgICAgICJuYW1lIjogIkN1YSDEkeG7k25nIG7huqV1IGNhbmggKDEgYsOhdCBjYW5oIGN1YSByYXUgxJFheSkiLAogICAgICAiY2F0ZWdvcnkiOiAiQ8OhICYgSOG6o2kgc+G6o24iLAogICAgICAidW5pdCI6ICJCw6F0IiwKICAgICAgImNhbCI6IDk1LAogICAgICAicHJvIjogOC41LAogICAgICAiZmF0IjogMy4yLAogICAgICAiY2FyYiI6IDcuNSwKICAgICAgImZpYmVyIjogMi44LAogICAgICAiY2FsY2l1bSI6IDQ4MCwKICAgICAgImlyb24iOiAyLjgsCiAgICAgICJ2aXRjIjogMjUsCiAgICAgICJ2aXRhIjogMjQwCiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjIwIiwKICAgICAgIm5hbWUiOiAiTmdow6p1IC8gTmdhbyBo4bqlcCBz4bqjICgxIGLDoXQpIiwKICAgICAgImNhdGVnb3J5IjogIkPDoSAmIEjhuqNpIHPhuqNuIiwKICAgICAgInVuaXQiOiAiQsOhdCIsCiAgICAgICJjYWwiOiA4NSwKICAgICAgInBybyI6IDEzLAogICAgICAiZmF0IjogMS41LAogICAgICAiY2FyYiI6IDQsCiAgICAgICJmaWJlciI6IDAuMiwKICAgICAgImNhbGNpdW0iOiAxMTAsCiAgICAgICJpcm9uIjogNi41LAogICAgICAidml0YyI6IDQsCiAgICAgICJ2aXRhIjogOTAKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJmMjEiLAogICAgICAibmFtZSI6ICJSYXUgbXXhu5FuZyBsdeG7mWMgLyB4w6BvIHThu49pICgxIMSRxKlhIHbhu6thKSIsCiAgICAgICJjYXRlZ29yeSI6ICJSYXUgJiBDYW5oIiwKICAgICAgInVuaXQiOiAixJDEqWEiLAogICAgICAiY2FsIjogNjUsCiAgICAgICJwcm8iOiAzLjIsCiAgICAgICJmYXQiOiAyLjUsCiAgICAgICJjYXJiIjogNywKICAgICAgImZpYmVyIjogMy44LAogICAgICAiY2FsY2l1bSI6IDExNSwKICAgICAgImlyb24iOiAyLjQsCiAgICAgICJ2aXRjIjogMzIsCiAgICAgICJ2aXRhIjogMzgwCiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjIyIiwKICAgICAgIm5hbWUiOiAiUmF1IGPhuqNpIHhhbmggLyBD4bqjaSBuZ+G7jXQgbHXhu5ljICgxIMSRxKlhKSIsCiAgICAgICJjYXRlZ29yeSI6ICJSYXUgJiBDYW5oIiwKICAgICAgInVuaXQiOiAixJDEqWEiLAogICAgICAiY2FsIjogNDUsCiAgICAgICJwcm8iOiAyLjgsCiAgICAgICJmYXQiOiAwLjUsCiAgICAgICJjYXJiIjogNi41LAogICAgICAiZmliZXIiOiAzLjUsCiAgICAgICJjYWxjaXVtIjogMTQ1LAogICAgICAiaXJvbiI6IDEuOSwKICAgICAgInZpdGMiOiA0NSwKICAgICAgInZpdGEiOiA0MTAKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJmMjMiLAogICAgICAibmFtZSI6ICJCw7RuZyBj4bqjaSB4YW5oIChTw7pwIGzGoSkgbHXhu5ljL3jDoG8gKDEgxJHEqWEpIiwKICAgICAgImNhdGVnb3J5IjogIlJhdSAmIENhbmgiLAogICAgICAidW5pdCI6ICLEkMSpYSIsCiAgICAgICJjYWwiOiA1NSwKICAgICAgInBybyI6IDMuOCwKICAgICAgImZhdCI6IDEuMiwKICAgICAgImNhcmIiOiA4LAogICAgICAiZmliZXIiOiA0LjIsCiAgICAgICJjYWxjaXVtIjogNzAsCiAgICAgICJpcm9uIjogMS4yLAogICAgICAidml0YyI6IDg1LAogICAgICAidml0YSI6IDEyMAogICAgfSwKICAgIHsKICAgICAgImlkIjogImYyNCIsCiAgICAgICJuYW1lIjogIkNhbmggYsOtIMSR4buPIG7huqV1IHRo4buLdCBi4bqxbSAoMSBiw6F0KSIsCiAgICAgICJjYXRlZ29yeSI6ICJSYXUgJiBDYW5oIiwKICAgICAgInVuaXQiOiAiQsOhdCIsCiAgICAgICJjYWwiOiA4NSwKICAgICAgInBybyI6IDQuNSwKICAgICAgImZhdCI6IDMuMiwKICAgICAgImNhcmIiOiA5LjUsCiAgICAgICJmaWJlciI6IDIuMSwKICAgICAgImNhbGNpdW0iOiAzNSwKICAgICAgImlyb24iOiAxLAogICAgICAidml0YyI6IDE0LAogICAgICAidml0YSI6IDUyMAogICAgfSwKICAgIHsKICAgICAgImlkIjogImYyNSIsCiAgICAgICJuYW1lIjogIkNhbmggY2h1YSBjw6EgbMOzYyAvIGPDoSBiYXNhICgxIGLDoXQpIiwKICAgICAgImNhdGVnb3J5IjogIlJhdSAmIENhbmgiLAogICAgICAidW5pdCI6ICJCw6F0IiwKICAgICAgImNhbCI6IDExNSwKICAgICAgInBybyI6IDExLAogICAgICAiZmF0IjogNCwKICAgICAgImNhcmIiOiA4LjUsCiAgICAgICJmaWJlciI6IDIuMiwKICAgICAgImNhbGNpdW0iOiA1NSwKICAgICAgImlyb24iOiAxLjIsCiAgICAgICJ2aXRjIjogMjgsCiAgICAgICJ2aXRhIjogMTMwCiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjI2IiwKICAgICAgIm5hbWUiOiAiQ8OgIHLhu5F0ICYgU3UgaMOgbyB4w6BvL2x14buZYyAoMSDEkcSpYSkiLAogICAgICAiY2F0ZWdvcnkiOiAiUmF1ICYgQ2FuaCIsCiAgICAgICJ1bml0IjogIsSQxKlhIiwKICAgICAgImNhbCI6IDYwLAogICAgICAicHJvIjogMS44LAogICAgICAiZmF0IjogMS41LAogICAgICAiY2FyYiI6IDEwLAogICAgICAiZmliZXIiOiAzLjYsCiAgICAgICJjYWxjaXVtIjogNDgsCiAgICAgICJpcm9uIjogMC45LAogICAgICAidml0YyI6IDM4LAogICAgICAidml0YSI6IDY4MAogICAgfSwKICAgIHsKICAgICAgImlkIjogImYyNyIsCiAgICAgICJuYW1lIjogIsSQ4bqtdSBwaOG7pSByw6FuIC8gc+G7kXQgY8OgIGNodWEgKDIgYsOsYSB+MTUwZykiLAogICAgICAiY2F0ZWdvcnkiOiAixJDhuq11ICYgU+G7r2EiLAogICAgICAidW5pdCI6ICJTdeG6pXQgKDIgYsOsYSkiLAogICAgICAiY2FsIjogMTY1LAogICAgICAicHJvIjogMTQuNSwKICAgICAgImZhdCI6IDEwLAogICAgICAiY2FyYiI6IDQuNSwKICAgICAgImZpYmVyIjogMS41LAogICAgICAiY2FsY2l1bSI6IDI0MCwKICAgICAgImlyb24iOiAyLjYsCiAgICAgICJ2aXRjIjogNCwKICAgICAgInZpdGEiOiAxNQogICAgfSwKICAgIHsKICAgICAgImlkIjogImYyOCIsCiAgICAgICJuYW1lIjogIlPhu69hIHTGsMahaSBraMO0bmcgxJHGsOG7nW5nIC8gw610IMSRxrDhu51uZyAoMSBo4buZcCAxODBtbCkiLAogICAgICAiY2F0ZWdvcnkiOiAixJDhuq11ICYgU+G7r2EiLAogICAgICAidW5pdCI6ICJI4buZcC9MeSIsCiAgICAgICJjYWwiOiAxMTUsCiAgICAgICJwcm8iOiA1LjgsCiAgICAgICJmYXQiOiA2LAogICAgICAiY2FyYiI6IDksCiAgICAgICJmaWJlciI6IDAsCiAgICAgICJjYWxjaXVtIjogMjE1LAogICAgICAiaXJvbiI6IDAuMSwKICAgICAgInZpdGMiOiAyLAogICAgICAidml0YSI6IDk1CiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjI5IiwKICAgICAgIm5hbWUiOiAiU+G7r2EgY2h1YSDEg24gY8OzIMSRxrDhu51uZy/DrXQgxJHGsOG7nW5nICgxIGjhu5lwIDEwMGcpIiwKICAgICAgImNhdGVnb3J5IjogIsSQ4bqtdSAmIFPhu69hIiwKICAgICAgInVuaXQiOiAiSOG7mXAiLAogICAgICAiY2FsIjogOTUsCiAgICAgICJwcm8iOiAzLjgsCiAgICAgICJmYXQiOiAyLjgsCiAgICAgICJjYXJiIjogMTMuNSwKICAgICAgImZpYmVyIjogMCwKICAgICAgImNhbGNpdW0iOiAxMzAsCiAgICAgICJpcm9uIjogMC4xLAogICAgICAidml0YyI6IDEsCiAgICAgICJ2aXRhIjogMzUKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJmMzAiLAogICAgICAibmFtZSI6ICJT4buvYSDEkeG6rXUgbsOgbmggKDEgbHkgMjUwbWwpIiwKICAgICAgImNhdGVnb3J5IjogIsSQ4bqtdSAmIFPhu69hIiwKICAgICAgInVuaXQiOiAiTHkiLAogICAgICAiY2FsIjogMTEwLAogICAgICAicHJvIjogNy41LAogICAgICAiZmF0IjogNCwKICAgICAgImNhcmIiOiAxMSwKICAgICAgImZpYmVyIjogMS4yLAogICAgICAiY2FsY2l1bSI6IDY1LAogICAgICAiaXJvbiI6IDEuNCwKICAgICAgInZpdGMiOiAwLAogICAgICAidml0YSI6IDEwCiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjMxIiwKICAgICAgIm5hbWUiOiAiQ2FtIHPDoG5oIC8gQ2FtIG5n4buNdCAoMSBxdeG6oyB24burYSB+MTUwZykiLAogICAgICAiY2F0ZWdvcnkiOiAiVHLDoWkgY8OieSAmIFBo4bulIiwKICAgICAgInVuaXQiOiAiUXXhuqMiLAogICAgICAiY2FsIjogNjgsCiAgICAgICJwcm8iOiAxLjMsCiAgICAgICJmYXQiOiAwLjIsCiAgICAgICJjYXJiIjogMTYuNSwKICAgICAgImZpYmVyIjogMy4xLAogICAgICAiY2FsY2l1bSI6IDU4LAogICAgICAiaXJvbiI6IDAuMywKICAgICAgInZpdGMiOiA3MiwKICAgICAgInZpdGEiOiAzMgogICAgfSwKICAgIHsKICAgICAgImlkIjogImYzMiIsCiAgICAgICJuYW1lIjogIkNodeG7kWkgdGnDqnUgY2jDrW4gKDEgcXXhuqMgduG7q2EgfjEwMGcpIiwKICAgICAgImNhdGVnb3J5IjogIlRyw6FpIGPDonkgJiBQaOG7pSIsCiAgICAgICJ1bml0IjogIlF14bqjIiwKICAgICAgImNhbCI6IDkyLAogICAgICAicHJvIjogMS4xLAogICAgICAiZmF0IjogMC4zLAogICAgICAiY2FyYiI6IDIyLjgsCiAgICAgICJmaWJlciI6IDIuNiwKICAgICAgImNhbGNpdW0iOiA4LAogICAgICAiaXJvbiI6IDAuNCwKICAgICAgInZpdGMiOiAxMCwKICAgICAgInZpdGEiOiA4CiAgICB9LAogICAgewogICAgICAiaWQiOiAiZjMzIiwKICAgICAgIm5hbWUiOiAi4buUaSB0xrDGoWkgKDEgcXXhuqMgduG7q2EgfjE1MGcpIiwKICAgICAgImNhdGVnb3J5IjogIlRyw6FpIGPDonkgJiBQaOG7pSIsCiAgICAgICJ1bml0IjogIlF14bqjIiwKICAgICAgImNhbCI6IDc1LAogICAgICAicHJvIjogMS41LAogICAgICAiZmF0IjogMC41LAogICAgICAiY2FyYiI6IDE2LAogICAgICAiZmliZXIiOiA1LjQsCiAgICAgICJjYWxjaXVtIjogMjUsCiAgICAgICJpcm9uIjogMC41LAogICAgICAidml0YyI6IDE4MCwKICAgICAgInZpdGEiOiA0NQogICAgfSwKICAgIHsKICAgICAgImlkIjogImYzNCIsCiAgICAgICJuYW1lIjogIsSQdSDEkeG7pyBjaMOtbiAoMSBtaeG6v25nIHbhu6thIH4xNTBnKSIsCiAgICAgICJjYXRlZ29yeSI6ICJUcsOhaSBjw6J5ICYgUGjhu6UiLAogICAgICAidW5pdCI6ICJNaeG6v25nIiwKICAgICAgImNhbCI6IDYyLAogICAgICAicHJvIjogMC44LAogICAgICAiZmF0IjogMC4yLAogICAgICAiY2FyYiI6IDE1LAogICAgICAiZmliZXIiOiAyLjUsCiAgICAgICJjYWxjaXVtIjogMzIsCiAgICAgICJpcm9uIjogMC40LAogICAgICAidml0YyI6IDg4LAogICAgICAidml0YSI6IDE0NQogICAgfSwKICAgIHsKICAgICAgImlkIjogImYzNSIsCiAgICAgICJuYW1lIjogIkjhuqF0IMSRaeG7gXUgLyBM4bqhYyByYW5nICgxIG7huq9tIG5o4buPIH4zMGcpIiwKICAgICAgImNhdGVnb3J5IjogIlRyw6FpIGPDonkgJiBQaOG7pSIsCiAgICAgICJ1bml0IjogIk7huq9tICgzMGcpIiwKICAgICAgImNhbCI6IDE3MCwKICAgICAgInBybyI6IDYuNSwKICAgICAgImZhdCI6IDE0LAogICAgICAiY2FyYiI6IDcuNSwKICAgICAgImZpYmVyIjogMi4xLAogICAgICAiY2FsY2l1bSI6IDE4LAogICAgICAiaXJvbiI6IDEuNiwKICAgICAgInZpdGMiOiAwLAogICAgICAidml0YSI6IDAKICAgIH0KICBdLAogICJsb2dzIjogewogICAgIm0xXzIwMjYtMTItMjAiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfMF8xNzk3NzU2MDQ0NzE5IiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmMyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzFfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8yXzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY5IiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8zXzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzRfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTMiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfQogICAgXSwKICAgICJtMV8yMDI2LTEyLTE5IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzBfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8xXzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfMl8xNzk3NzU2MDQ0NzE5IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzNfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjIxIiwKICAgICAgICAicXVhbnRpdHkiOiAwLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV80XzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzVfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfQogICAgXSwKICAgICJtMV8yMDI2LTEyLTE4IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzBfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8xXzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY1IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfMl8xNzk3NzU2MDQ0NzE5IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfM18xNzk3NzU2MDQ0NzE5IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxMCIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0KICAgIF0sCiAgICAibTFfMjAyNi0xMi0xNyI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18wXzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImYzIiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfMV8xNzk3NzU2MDQ0NzE5IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzJfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEyIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18zXzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzRfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMjciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN181XzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJwaHUiLAogICAgICAgICJmb29kSWQiOiAiZjMyIiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0KICAgIF0sCiAgICAibTFfMjAyNi0xMi0xNiI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8wXzE3OTc3NTYwNDQ3MTkiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImY2IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfMV8xNzk3NzU2MDQ0NzE5IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzJfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjkiLAogICAgICAgICJxdWFudGl0eSI6IDEuMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzNfMTc5Nzc1NjA0NDcxOSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfNF8xNzk3NzU2MDQ0NzE5IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxNyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjY1MjEzMl8yMDI2LTEyLTIwIjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzBfMTc5Nzc1NjY4MjY2MCIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjMiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8xXzE3OTc3NTY2ODI2NjAiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfMl8xNzk3NzU2NjgyNjYwIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmOSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfM18xNzk3NzU2NjgyNjYwIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF80XzE3OTc3NTY2ODI2NjAiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEzIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NjUyMTMyXzIwMjYtMTItMTkiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfMF8xNzk3NzU2NjgyNjYwIiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmNiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzFfMTc5Nzc1NjY4MjY2MCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8yXzE3OTc3NTY2ODI2NjAiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfM18xNzk3NzU2NjgyNjYwIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMjEiLAogICAgICAgICJxdWFudGl0eSI6IDAuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzRfMTc5Nzc1NjY4MjY2MCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfNV8xNzk3NzU2NjgyNjYwIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxNiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjY1MjEzMl8yMDI2LTEyLTE4IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzBfMTc5Nzc1NjY4MjY2MCIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8xXzE3OTc3NTY2ODI2NjAiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY1IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfMl8xNzk3NzU2NjgyNjYwIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfM18xNzk3NzU2NjgyNjYwIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxMCIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NjUyMTMyXzIwMjYtMTItMTciOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfMF8xNzk3NzU2NjgyNjYxIiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmMyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzFfMTc5Nzc1NjY4MjY2MSIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18yXzE3OTc3NTY2ODI2NjEiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxMiIsCiAgICAgICAgInF1YW50aXR5IjogMS4yCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfM18xNzk3NzU2NjgyNjYxIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN180XzE3OTc3NTY2ODI2NjEiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjI3IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfNV8xNzk3NzU2NjgyNjYxIiwKICAgICAgICAibWVhbFR5cGUiOiAicGh1IiwKICAgICAgICAiZm9vZElkIjogImYzMiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjY1MjEzMl8yMDI2LTEyLTE2IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzBfMTc5Nzc1NjY4MjY2MSIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8xXzE3OTc3NTY2ODI2NjEiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfMl8xNzk3NzU2NjgyNjYxIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmOSIsCiAgICAgICAgInF1YW50aXR5IjogMS4yCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfM18xNzk3NzU2NjgyNjYxIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl80XzE3OTc3NTY2ODI2NjEiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjE3IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NDYwNjUzXzIwMjYtMTItMjAiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfMF8xNzk3NzU2NzAzMjUyIiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmMyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzFfMTc5Nzc1NjcwMzI1MiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8yXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY5IiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8zXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzRfMTc5Nzc1NjcwMzI1MiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTMiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY0NjA2NTNfMjAyNi0xMi0xOSI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8wXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImY2IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfMV8xNzk3NzU2NzAzMjUyIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzJfMTc5Nzc1NjcwMzI1MiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjExIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8zXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYyMSIsCiAgICAgICAgInF1YW50aXR5IjogMC41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfNF8xNzk3NzU2NzAzMjUyIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV81XzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjE2IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NDYwNjUzXzIwMjYtMTItMTgiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfMF8xNzk3NzU2NzAzMjUyIiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmNyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzFfMTc5Nzc1NjcwMzI1MiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjUiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8yXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8zXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEwIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY0NjA2NTNfMjAyNi0xMi0xNyI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18wXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImYzIiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfMV8xNzk3NzU2NzAzMjUyIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzJfMTc5Nzc1NjcwMzI1MiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEyIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18zXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzRfMTc5Nzc1NjcwMzI1MiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMjciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN181XzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJwaHUiLAogICAgICAgICJmb29kSWQiOiAiZjMyIiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NDYwNjUzXzIwMjYtMTItMTYiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfMF8xNzk3NzU2NzAzMjUyIiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmNiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzFfMTc5Nzc1NjcwMzI1MiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8yXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY5IiwKICAgICAgICAicXVhbnRpdHkiOiAxLjIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8zXzE3OTc3NTY3MDMyNTIiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzRfMTc5Nzc1NjcwMzI1MiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY0Nzk3MzJfMjAyNi0xMi0yMCI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8wXzE3OTc3NTY3MTQyMTMiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImYzIiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfMV8xNzk3NzU2NzE0MjEzIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzJfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjkiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzNfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfNF8xNzk3NzU2NzE0MjEzIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxMyIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjQ3OTczMl8yMDI2LTEyLTE5IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzBfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8xXzE3OTc3NTY3MTQyMTMiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfMl8xNzk3NzU2NzE0MjEzIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzNfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjIxIiwKICAgICAgICAicXVhbnRpdHkiOiAwLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV80XzE3OTc3NTY3MTQyMTMiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzVfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY0Nzk3MzJfMjAyNi0xMi0xOCI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8wXzE3OTc3NTY3MTQyMTMiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImY3IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfMV8xNzk3NzU2NzE0MjEzIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmNSIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzJfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzNfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTAiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjQ3OTczMl8yMDI2LTEyLTE3IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzBfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjMiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18xXzE3OTc3NTY3MTQyMTMiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfMl8xNzk3NzU2NzE0MjEzIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTIiLAogICAgICAgICJxdWFudGl0eSI6IDEuMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzNfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfNF8xNzk3NzU2NzE0MjEzIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYyNyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzVfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInBodSIsCiAgICAgICAgImZvb2RJZCI6ICJmMzIiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY0Nzk3MzJfMjAyNi0xMi0xNiI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8wXzE3OTc3NTY3MTQyMTMiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImY2IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfMV8xNzk3NzU2NzE0MjEzIiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzJfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjkiLAogICAgICAgICJxdWFudGl0eSI6IDEuMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzNfMTc5Nzc1NjcxNDIxMyIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfNF8xNzk3NzU2NzE0MjEzIiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxNyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjUyMzU5Nl8yMDI2LTEyLTIwIjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzBfMTc5Nzc1NjcxOTM5NiIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjMiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8xXzE3OTc3NTY3MTkzOTYiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfMl8xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmOSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfM18xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF80XzE3OTc3NTY3MTkzOTYiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEzIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NTIzNTk2XzIwMjYtMTItMTkiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfMF8xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmNiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzFfMTc5Nzc1NjcxOTM5NiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8yXzE3OTc3NTY3MTkzOTYiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfM18xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMjEiLAogICAgICAgICJxdWFudGl0eSI6IDAuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzRfMTc5Nzc1NjcxOTM5NiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfNV8xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxNiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjUyMzU5Nl8yMDI2LTEyLTE4IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzBfMTc5Nzc1NjcxOTM5NiIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8xXzE3OTc3NTY3MTkzOTYiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY1IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfMl8xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfM18xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxMCIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NTIzNTk2XzIwMjYtMTItMTciOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfMF8xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmMyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzFfMTc5Nzc1NjcxOTM5NiIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18yXzE3OTc3NTY3MTkzOTYiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxMiIsCiAgICAgICAgInF1YW50aXR5IjogMS4yCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfM18xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN180XzE3OTc3NTY3MTkzOTYiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjI3IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfNV8xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAicGh1IiwKICAgICAgICAiZm9vZElkIjogImYzMiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjUyMzU5Nl8yMDI2LTEyLTE2IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzBfMTc5Nzc1NjcxOTM5NiIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8xXzE3OTc3NTY3MTkzOTYiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfMl8xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmOSIsCiAgICAgICAgInF1YW50aXR5IjogMS4yCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfM18xNzk3NzU2NzE5Mzk2IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl80XzE3OTc3NTY3MTkzOTYiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjE3IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NTQ3NTE3XzIwMjYtMTItMjAiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfMF8xNzk3NzU2NzIyOTg4IiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmMyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzFfMTc5Nzc1NjcyMjk4OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8yXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY5IiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8zXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzRfMTc5Nzc1NjcyMjk4OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTMiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY1NDc1MTdfMjAyNi0xMi0xOSI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8wXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImY2IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfMV8xNzk3NzU2NzIyOTg4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzJfMTc5Nzc1NjcyMjk4OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjExIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8zXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYyMSIsCiAgICAgICAgInF1YW50aXR5IjogMC41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfNF8xNzk3NzU2NzIyOTg4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV81XzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjE2IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NTQ3NTE3XzIwMjYtMTItMTgiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfMF8xNzk3NzU2NzIyOTg4IiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmNyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzFfMTc5Nzc1NjcyMjk4OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjUiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8yXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8zXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEwIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY1NDc1MTdfMjAyNi0xMi0xNyI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18wXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImYzIiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfMV8xNzk3NzU2NzIyOTg4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzJfMTc5Nzc1NjcyMjk4OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEyIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18zXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzRfMTc5Nzc1NjcyMjk4OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMjciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN181XzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJwaHUiLAogICAgICAgICJmb29kSWQiOiAiZjMyIiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NTQ3NTE3XzIwMjYtMTItMTYiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfMF8xNzk3NzU2NzIyOTg4IiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmNiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzFfMTc5Nzc1NjcyMjk4OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8yXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY5IiwKICAgICAgICAicXVhbnRpdHkiOiAxLjIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8zXzE3OTc3NTY3MjI5ODgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzRfMTc5Nzc1NjcyMjk4OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY1ODY3MDBfMjAyNi0xMi0yMCI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8wXzE3OTc3NTY3MjYyNjgiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImYzIiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfMV8xNzk3NzU2NzI2MjY4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzJfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjkiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzNfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfNF8xNzk3NzU2NzI2MjY4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxMyIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjU4NjcwMF8yMDI2LTEyLTE5IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzBfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8xXzE3OTc3NTY3MjYyNjgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfMl8xNzk3NzU2NzI2MjY4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzNfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjIxIiwKICAgICAgICAicXVhbnRpdHkiOiAwLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV80XzE3OTc3NTY3MjYyNjgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzVfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY1ODY3MDBfMjAyNi0xMi0xOCI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8wXzE3OTc3NTY3MjYyNjgiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImY3IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfMV8xNzk3NzU2NzI2MjY4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmNSIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzJfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzNfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTAiLAogICAgICAgICJxdWFudGl0eSI6IDEuNQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjU4NjcwMF8yMDI2LTEyLTE3IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzBfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjMiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18xXzE3OTc3NTY3MjYyNjgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfMl8xNzk3NzU2NzI2MjY4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMTIiLAogICAgICAgICJxdWFudGl0eSI6IDEuMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzNfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfNF8xNzk3NzU2NzI2MjY4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYyNyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzVfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInBodSIsCiAgICAgICAgImZvb2RJZCI6ICJmMzIiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfQogICAgXSwKICAgICJtXzE3OTc3NTY1ODY3MDBfMjAyNi0xMi0xNiI6IFsKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8wXzE3OTc3NTY3MjYyNjgiLAogICAgICAgICJtZWFsVHlwZSI6ICJzYW5nIiwKICAgICAgICAiZm9vZElkIjogImY2IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfMV8xNzk3NzU2NzI2MjY4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzJfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjkiLAogICAgICAgICJxdWFudGl0eSI6IDEuMgogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzNfMTc5Nzc1NjcyNjI2OCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfNF8xNzk3NzU2NzI2MjY4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxNyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjYxNjg1Ml8yMDI2LTEyLTIwIjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTIwXzBfMTc5Nzc1NjcyOTMwOCIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjMiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF8xXzE3OTc3NTY3MjkzMDgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfMl8xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmOSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMjBfM18xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0yMF80XzE3OTc3NTY3MjkzMDgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjEzIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NjE2ODUyXzIwMjYtMTItMTkiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfMF8xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmNiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzFfMTc5Nzc1NjcyOTMwOCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOV8yXzE3OTc3NTY3MjkzMDgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfM18xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmMjEiLAogICAgICAgICJxdWFudGl0eSI6IDAuNQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE5XzRfMTc5Nzc1NjcyOTMwOCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRvaSIsCiAgICAgICAgImZvb2RJZCI6ICJmMSIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTlfNV8xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxNiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjYxNjg1Ml8yMDI2LTEyLTE4IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE4XzBfMTc5Nzc1NjcyOTMwOCIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjciLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xOF8xXzE3OTc3NTY3MjkzMDgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImY1IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfMl8xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMThfM18xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxMCIsCiAgICAgICAgInF1YW50aXR5IjogMS41CiAgICAgIH0KICAgIF0sCiAgICAibV8xNzk3NzU2NjE2ODUyXzIwMjYtMTItMTciOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfMF8xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAic2FuZyIsCiAgICAgICAgImZvb2RJZCI6ICJmMyIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9LAogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE3XzFfMTc5Nzc1NjcyOTMwOCIsCiAgICAgICAgIm1lYWxUeXBlIjogInRydWEiLAogICAgICAgICJmb29kSWQiOiAiZjEiLAogICAgICAgICJxdWFudGl0eSI6IDIKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN18yXzE3OTc3NTY3MjkzMDgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxMiIsCiAgICAgICAgInF1YW50aXR5IjogMS4yCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfM18xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xN180XzE3OTc3NTY3MjkzMDgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjI3IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTdfNV8xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAicGh1IiwKICAgICAgICAiZm9vZElkIjogImYzMiIsCiAgICAgICAgInF1YW50aXR5IjogMQogICAgICB9CiAgICBdLAogICAgIm1fMTc5Nzc1NjYxNjg1Ml8yMDI2LTEyLTE2IjogWwogICAgICB7CiAgICAgICAgImlkIjogInNhbXBsZV8yMDI2LTEyLTE2XzBfMTc5Nzc1NjcyOTMwOCIsCiAgICAgICAgIm1lYWxUeXBlIjogInNhbmciLAogICAgICAgICJmb29kSWQiOiAiZjYiLAogICAgICAgICJxdWFudGl0eSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl8xXzE3OTc3NTY3MjkzMDgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0cnVhIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAyCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfMl8xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidHJ1YSIsCiAgICAgICAgImZvb2RJZCI6ICJmOSIsCiAgICAgICAgInF1YW50aXR5IjogMS4yCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiaWQiOiAic2FtcGxlXzIwMjYtMTItMTZfM18xNzk3NzU2NzI5MzA4IiwKICAgICAgICAibWVhbFR5cGUiOiAidG9pIiwKICAgICAgICAiZm9vZElkIjogImYxIiwKICAgICAgICAicXVhbnRpdHkiOiAxLjUKICAgICAgfSwKICAgICAgewogICAgICAgICJpZCI6ICJzYW1wbGVfMjAyNi0xMi0xNl80XzE3OTc3NTY3MjkzMDgiLAogICAgICAgICJtZWFsVHlwZSI6ICJ0b2kiLAogICAgICAgICJmb29kSWQiOiAiZjE3IiwKICAgICAgICAicXVhbnRpdHkiOiAxCiAgICAgIH0KICAgIF0KICB9Cn0=';function dec(b){try{const bin=atob(b),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder('utf-8').decode(arr));}catch(e){return null;}}function ld(){try{return JSON.parse(localStorage.getItem(K)||'{"days":{}}');}catch(e){return{days:{}};}}function sv(o){o.updatedAt=new Date().toISOString();localStorage.setItem(K,JSON.stringify(o));}const seed=dec(B64);if(seed&&!localStorage.getItem(S)){const cur=ld();if(seed.localStorageSnapshot)Object.entries(seed.localStorageSnapshot).forEach(([k,v])=>{if(v!=null&&localStorage.getItem(k)==null)localStorage.setItem(k,v);});if(seed.history&&seed.history.days)cur.days=Object.assign({},seed.history.days,cur.days||{});else cur.days['2026-12-20']=Object.assign({default:{entries:[],raw:seed}},cur.days['2026-12-20']||{});sv(cur);localStorage.setItem(S,'1');}function gDate(){const i=document.querySelector('input[type="date"]');if(i&&i.value)return i.value;const m=document.body.innerText.match(/\b(\d{2})\/(\d{2})\/(\d{4})\b/);return m?${m[3]}--:new Date().toISOString().slice(0,10);}function gMem(){const s=document.querySelector('select');return s?(s.value||s.options[s.selectedIndex]?.text||'default'):'default';}function render(){let p=document.getElementById('std-patch-sum');if(!p){p=document.createElement('div');p.id='std-patch-sum';p.style.cssText='margin:14px auto;max-width:1280px;padding:12px 16px;border:1px solid #94a3b8;border-radius:10px;background:#f8fafc;font:14px system-ui,sans-serif';document.body.appendChild(p);}const st=ld(),dk=gDate(),mp=dk.slice(0,7),cur=new Date(dk+'T00:00:00'),w0=new Date(cur);w0.setDate(cur.getDate()-6);let wE=[],mE=[],wD=new Set(),mD=new Set();Object.entries(st.days||{}).forEach(([d,ms])=>{const dt=new Date(d+'T00:00:00');Object.values(ms||{}).forEach(x=>{const es=x.entries||[];if(dt>=w0&&dt<=cur){wE.push(...es);if(es.length)wD.add(d);}if(d.startsWith(mp)){mE.push(...es);if(es.length)mD.add(d);}});});const txt=wE.map(e=>e.food||'').join(' ').toLowerCase(),miss=[];if(!/rau|cải|mồng tơi|rau muống|bí|súp lơ/.test(txt))miss.push('Rau xanh');if(!/cá|tôm|cua|lươn|hải sản/.test(txt))miss.push('Cá/Hải sản');if(!/đậu|đỗ|sữa|vừng|lạc/.test(txt))miss.push('Đạm thực vật/Canxi');if(!/cam|ổi|chuối|đu đủ|bưởi|táo/.test(txt))miss.push('Trái cây');p.innerHTML=<b>Tổng kết tuần & tháng</b> () — 7 ngày: <b></b> ngày / <b></b> lượt | Tháng : <b></b> ngày / <b></b> lượt<br><span style="color:#0f766e">Thiếu nhóm cần mua thêm: </span>;}document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const t=(b.innerText||'').trim();if(/Lưu Vào Thực Đơn/i.test(t)){setTimeout(()=>{const st=ld(),dk=gDate(),mk=gMem(),sels=[...document.querySelectorAll('select')],fs=sels.find(x=>x.options.length>5),q=document.querySelector('input[type="number"]');st.days[dk]=st.days[dk]||{};st.days[dk][mk]=st.days[dk][mk]||{entries:[]};st.days[dk][mk].entries.push({time:new Date().toLocaleTimeString('vi-VN'),food:fs?fs.options[fs.selectedIndex]?.text||fs.value:'Món ăn',qty:q?Number(q.value||1):1});sv(st);render();},180);}if(/Sao lưu/i.test(t)){ev.preventDefault();const out={app:'SoTayDinhDuong_VN',exportedAt:new Date().toISOString(),history:ld()};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download=sotay_dinhduong_.json;a.click();}if(/Khôi phục/i.test(t)){ev.preventDefault();const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{const d=JSON.parse(await f.files[0].text());const cur=ld();if(d.history&&d.history.days)cur.days=Object.assign({},cur.days,d.history.days);else cur.days[gDate()]=Object.assign({default:{entries:[],raw:d}},cur.days[gDate()]||{});sv(cur);localStorage.removeItem(S);location.reload();};f.click();}},true);window.addEventListener('DOMContentLoaded',render);})();</script>
+<!-- PATCH_STD_VN_END -->
+</body>
+</html>
+

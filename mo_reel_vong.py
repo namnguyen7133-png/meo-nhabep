@@ -1,3 +1,7 @@
+import os, shutil, subprocess, sys, re, json, tkinter, webbrowser, time
+from pathlib import Path
+from datetime import datetime
+
 # -*- coding: utf-8 -*-
 """mo_reel_vong.py - Mo Reel vong tron 45 phut/lan (co lock chong chay chong).
 Lenh:
@@ -5,9 +9,6 @@ Lenh:
   mo    : mo 1 link ke tiep (Task Scheduler goi)
   list  : xem danh sach + vi tri hien tai
 """
-import sys, re, json, tkinter, webbrowser, time
-from pathlib import Path
-from datetime import datetime
 
 ROOT  = Path(r"D:\meo_nhabep")
 VONG  = ROOT / "reel_vong.txt"
@@ -15,6 +16,13 @@ STATE = ROOT / "reel_vong_state.json"
 HIST  = ROOT / "lich_su_reel.json"
 LOG   = ROOT / "nhat_ky_loi.txt"
 LOCK  = ROOT / "reel_vong.lock"
+
+def _open_url_profile3(url: str) -> None:
+    chrome = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+    if not shutil.which(chrome) and not os.path.exists(chrome):
+        webbrowser.open(url, new=2)
+        return
+    subprocess.Popen([chrome, "--profile-directory=Profile 3", url])
 
 def ghi_log(m):
     try:
@@ -117,7 +125,7 @@ def _cmd_mo_thuc():
     st = doc_state()
     i = int(st.get("vi_tri", 0)) % len(arr)
     url = arr[i]
-    webbrowser.open(url, new=2)
+    _open_url_profile3(url)
     st["vi_tri"] = (i + 1) % len(arr)
     st["lan_cuoi"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     st["link_cuoi"] = url
@@ -132,8 +140,16 @@ def cmd_list():
     for i, u in enumerate(arr[:30], 1):
         print(f"  {i}. {u}")
     if len(arr) > 30:
-        print(f"  ... va {len(arr)-30} link nua")
+        print(f"  ... va {len(arr)-30} link nua.")
+
+def main():
+    cmd = (sys.argv[1].lower() if len(sys.argv) > 1 else "list")
+    if cmd == "nap":
+        cmd_nap()
+    elif cmd == "mo":
+        cmd_mo()
+    else:
+        cmd_list()
 
 if __name__ == "__main__":
-    arg = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"nap": cmd_nap, "mo": cmd_mo, "list": cmd_list}.get(arg, lambda: print("Dung: nap|mo|list"))()
+    main()

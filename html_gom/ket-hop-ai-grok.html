@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quy Trinh Ket Hop 4 AI + Cong Cu Minh Hoa</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }
+        .flowchart { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .step { margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background: #e9f7ff; }
+        .arrow { text-align: center; font-size: 24px; color: #007bff; }
+        .extra { margin-top: 20px; background: #fff3e6; }
+    </style>
+</head>
+<body>
+
+<!-- JSON_DOC_REGISTRY_START -->
+<style>
+  .jd-reg-box{background:#0c4a6e;border:2px solid #38bdf8;border-radius:10px;padding:12px 14px;margin:12px 0;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0;line-height:1.5}
+  .jd-reg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .jd-reg-box code{background:#020617;color:#fde047;padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .jd-reg-btn{background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .jd-reg-btn:hover{background:#0284c7}
+  .jd-reg-note{width:100%;min-height:54px;margin-top:6px;background:#020617;color:#fde047;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:13px}
+</style>
+<div class="jd-reg-box" id="jdRegBox">
+  <div class="jd-reg-head">
+    <b>Sổ ghi nơi nhập/xuất JSON &amp; tài liệu liên quan</b>
+    <div>
+      <button type="button" class="jd-reg-btn" id="jdCopyPath">Copy đường dẫn</button>
+      <button type="button" class="jd-reg-btn" id="jdExportNote">Xuất ghi chú JSON</button>
+      <button type="button" class="jd-reg-btn" id="jdToggleBody">Thu gọn</button>
+    </div>
+  </div>
+  <div id="jdRegBody">
+    <div>HTML hiện tại: <code id="jdHtmlPath"></code></div>
+    <div>Thư mục JSON/Tài liệu: <code id="jdDirPath"></code></div>
+    <div>JSON cùng thư mục: <span id="jdJsonList"></span></div>
+    <div>Tài liệu cùng thư mục: <span id="jdDocList"></span></div>
+    <textarea class="jd-reg-note" id="jdNoteInput" placeholder="Ghi chú nơi nhập/xuất JSON, tên tệp nguồn, mật khẩu/quy ước... (tự lưu trình duyệt)"></textarea>
+  </div>
+</div>
+<script>
+(() => {
+  const HTML_PATH = "D:\\meo_nhabep\\html_gom\\ket-hop-ai-grok.html";
+  const DIR_PATH  = "D:\\meo_nhabep\\html_gom";
+  const JSON_LIST = [];
+  const DOC_LIST  = [];
+  const STORAGE_KEY = "jd_reg_note:" + HTML_PATH;
+
+  const elHtml = document.getElementById("jdHtmlPath");
+  const elDir  = document.getElementById("jdDirPath");
+  const elJson = document.getElementById("jdJsonList");
+  const elDoc  = document.getElementById("jdDocList");
+  const elNote = document.getElementById("jdNoteInput");
+  const elBody = document.getElementById("jdRegBody");
+
+  if (elHtml) elHtml.textContent = HTML_PATH;
+  if (elDir)  elDir.textContent  = DIR_PATH;
+  if (elJson) elJson.innerHTML   = JSON_LIST.length ? JSON_LIST.map(x => "<code>" + x + "</code>").join(" ") : "<i>Không có</i>";
+  if (elDoc)  elDoc.innerHTML    = DOC_LIST.length  ? DOC_LIST.map(x => "<code>" + x + "</code>").join(" ")  : "<i>Không có</i>";
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && elNote) elNote.value = saved;
+  } catch {}
+
+  elNote?.addEventListener("input", () => {
+    try { localStorage.setItem(STORAGE_KEY, elNote.value); } catch {}
+  });
+
+  document.getElementById("jdCopyPath")?.addEventListener("click", async () => {
+    const text = "HTML: " + HTML_PATH + "\nFolder: " + DIR_PATH + "\nJSON: " + JSON_LIST.join(", ");
+    try { await navigator.clipboard.writeText(text); alert("Đã copy đường dẫn & danh sách JSON."); }
+    catch { prompt("Copy thủ công:", text); }
+  });
+
+  document.getElementById("jdExportNote")?.addEventListener("click", () => {
+    const payload = {
+      html_path: HTML_PATH,
+      folder: DIR_PATH,
+      json_files: JSON_LIST,
+      doc_files: DOC_LIST,
+      note: elNote ? elNote.value : "",
+      exported_at: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ghi_chu_json_" + (HTML_PATH.split(/[\\/]/).pop() || "page") + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("jdToggleBody")?.addEventListener("click", (e) => {
+    const hidden = elBody.style.display === "none";
+    elBody.style.display = hidden ? "block" : "none";
+    e.target.textContent = hidden ? "Thu gọn" : "Mở rộng";
+  });
+})();
+</script>
+<!-- JSON_DOC_REGISTRY_END -->
+    <div class="flowchart">
+        <h1>Quy Trinh Ket Hop 4 AI</h1>
+        <div class="step">
+            <h2>Buoc 1: Gemini - Khoi dau</h2>
+            <p>Tim kiem y tuong, thu thap du lieu ban dau (e.g., nghien cuu thi truong an uong, dau tu).</p>
+        </div>
+        <div class="arrow">↓</div>
+        <div class="step">
+            <h2>Buoc 2: ChatGPT - Hoan Thien</h2>
+            <p>Viet noi dung chi tiet, chinh sua (e.g., soan ke hoach tiet kiem, giai thich rui ro).</p>
+        </div>
+        <div class="arrow">↓</div>
+        <div class="step">
+            <h2>Buoc 3: Grok - Tiep Tuc</h2>
+            <p>Phan tich sau, kiem tra thuc te tu X (e.g., ap dung Cashflow Quadrant, tranh rui ro).</p>
+        </div>
+        <div class="arrow">↓</div>
+        <div class="step">
+            <h2>Buoc 4: Deepseek - Ket Thuc</h2>
+            <p>Tinh toan, viet code (e.g., thuat toan dinh gia, len lich lam viec).</p>
+        </div>
+        <div class="extra">
+            <h2>Them Cong Cu Minh Hoa</h2>
+            <ul>
+                <li>DALL-E: Tao hinh anh (e.g., bieu do dong tien).</li>
+                <li>Leonardo: Thiet ke infographic (e.g., ma tran tien bac).</li>
+                <li>Kling: Tao video (e.g., huong dan tung buoc dau tu).</li>
+            </ul>
+            <p>Su dung sau buoc 4 de visualize ket qua.</p>
+        </div>
+    </div>
+
+<script>
+window.onload = function() {
+    setTimeout(() => {
+        // Tu bam nut tinh toan
+        const btn = document.querySelector('button') || document.querySelector('.btn-primary');
+        if(btn) btn.click();
+        
+        setTimeout(() => {
+            const text = document.body.innerText;
+            const dacBiet = ["307", "14", "41", "27", "72", "627", "168"];
+            let found = dacBiet.filter(s => text.includes("so " + s) || text.includes("Ket qua " + s));
+
+            if (found.length > 0) {
+                fetch('https://api.pushbullet.com/v2/pushes', {
+                    method: 'POST',
+                    headers: { 'Access-Token': 'o.dvjnPqSpLbPFkvPFAQEx9lvHjDQyhfJ2', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: 'note',
+                        title: '⚠ BAO dONG: ' + document.title,
+                        body: 'Thay so: ' + found.join(", ")
+                    })
+                });
+            }
+        }, 5000);
+    }, 2000);
+};
+</script>
+</body>
+</html>

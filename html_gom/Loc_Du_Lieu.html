@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ Thống Lọc Thực Phẩm Siêu Cấp</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial; background: #eef2f7; padding: 40px; text-align: center; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; }
+        .upload-box { border: 3px dashed #3498db; padding: 30px; border-radius: 15px; background: #f8fbff; cursor: pointer; transition: 0.3s; }
+        .upload-box:hover { background: #e1f0fa; }
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 25px; }
+        button { padding: 15px 25px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; transition: 0.2s; }
+        .btn-blue { background: #3498db; }
+        .btn-red { background: #e74c3c; }
+        button:hover { transform: translateY(-3px); opacity: 0.9; }
+        #status { margin-top: 20px; color: #27ae60; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<!-- JSON_DOC_REGISTRY_START -->
+<style>
+  .jd-reg-box{background:#0c4a6e;border:2px solid #38bdf8;border-radius:10px;padding:12px 14px;margin:12px 0;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0;line-height:1.5}
+  .jd-reg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .jd-reg-box code{background:#020617;color:#fde047;padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .jd-reg-btn{background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .jd-reg-btn:hover{background:#0284c7}
+  .jd-reg-note{width:100%;min-height:54px;margin-top:6px;background:#020617;color:#fde047;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:13px}
+</style>
+<div class="jd-reg-box" id="jdRegBox">
+  <div class="jd-reg-head">
+    <b>Sổ ghi nơi nhập/xuất JSON &amp; tài liệu liên quan</b>
+    <div>
+      <button type="button" class="jd-reg-btn" id="jdCopyPath">Copy đường dẫn</button>
+      <button type="button" class="jd-reg-btn" id="jdExportNote">Xuất ghi chú JSON</button>
+      <button type="button" class="jd-reg-btn" id="jdToggleBody">Thu gọn</button>
+    </div>
+  </div>
+  <div id="jdRegBody">
+    <div>HTML hiện tại: <code id="jdHtmlPath"></code></div>
+    <div>Thư mục JSON/Tài liệu: <code id="jdDirPath"></code></div>
+    <div>JSON cùng thư mục: <span id="jdJsonList"></span></div>
+    <div>Tài liệu cùng thư mục: <span id="jdDocList"></span></div>
+    <textarea class="jd-reg-note" id="jdNoteInput" placeholder="Ghi chú nơi nhập/xuất JSON, tên tệp nguồn, mật khẩu/quy ước... (tự lưu trình duyệt)"></textarea>
+  </div>
+</div>
+<script>
+(() => {
+  const HTML_PATH = "D:\\meo_nhabep\\html_gom\\Loc_Du_Lieu.html";
+  const DIR_PATH  = "D:\\meo_nhabep\\html_gom";
+  const JSON_LIST = [];
+  const DOC_LIST  = [];
+  const STORAGE_KEY = "jd_reg_note:" + HTML_PATH;
+
+  const elHtml = document.getElementById("jdHtmlPath");
+  const elDir  = document.getElementById("jdDirPath");
+  const elJson = document.getElementById("jdJsonList");
+  const elDoc  = document.getElementById("jdDocList");
+  const elNote = document.getElementById("jdNoteInput");
+  const elBody = document.getElementById("jdRegBody");
+
+  if (elHtml) elHtml.textContent = HTML_PATH;
+  if (elDir)  elDir.textContent  = DIR_PATH;
+  if (elJson) elJson.innerHTML   = JSON_LIST.length ? JSON_LIST.map(x => "<code>" + x + "</code>").join(" ") : "<i>Không có</i>";
+  if (elDoc)  elDoc.innerHTML    = DOC_LIST.length  ? DOC_LIST.map(x => "<code>" + x + "</code>").join(" ")  : "<i>Không có</i>";
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && elNote) elNote.value = saved;
+  } catch {}
+
+  elNote?.addEventListener("input", () => {
+    try { localStorage.setItem(STORAGE_KEY, elNote.value); } catch {}
+  });
+
+  document.getElementById("jdCopyPath")?.addEventListener("click", async () => {
+    const text = "HTML: " + HTML_PATH + "\nFolder: " + DIR_PATH + "\nJSON: " + JSON_LIST.join(", ");
+    try { await navigator.clipboard.writeText(text); alert("Đã copy đường dẫn & danh sách JSON."); }
+    catch { prompt("Copy thủ công:", text); }
+  });
+
+  document.getElementById("jdExportNote")?.addEventListener("click", () => {
+    const payload = {
+      html_path: HTML_PATH,
+      folder: DIR_PATH,
+      json_files: JSON_LIST,
+      doc_files: DOC_LIST,
+      note: elNote ? elNote.value : "",
+      exported_at: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ghi_chu_json_" + (HTML_PATH.split(/[\\/]/).pop() || "page") + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("jdToggleBody")?.addEventListener("click", (e) => {
+    const hidden = elBody.style.display === "none";
+    elBody.style.display = hidden ? "block" : "none";
+    e.target.textContent = hidden ? "Thu gọn" : "Mở rộng";
+  });
+})();
+</script>
+<!-- JSON_DOC_REGISTRY_END -->
+
+<div class="container">
+    <h2>🛠 BỘ LỌC TỔNG HỢP (WEB)</h2>
+    <p>Chọn cùng lúc nhiều file .txt để lọc sạch</p>
+
+    <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+        <strong>Nhấn vào đây để chọn nhiều file .txt</strong>
+        <input type="file" id="fileInput" multiple accept=".txt" style="display: none;">
+    </div>
+
+    <div id="status"></div>
+
+    <div class="btn-group">
+        <button class="btn-blue" onclick="process('duong')">LỌC & LƯU DƯƠNG (+)</button>
+        <button class="btn-red" onclick="process('am')">LỌC & LƯU ÂM (-)</button>
+    </div>
+</div>
+
+<script>
+    let allContent = "";
+
+    // 1. NẠP NHIỀU FILE 1 LÚC
+    document.getElementById('fileInput').addEventListener('change', async function(e) {
+        const files = e.target.files;
+        if (files.length === 0) return;
+
+        allContent = ""; // Reset nội dung
+        for (let file of files) {
+            const text = await file.text();
+            allContent += text + " ";
+        }
+        document.getElementById('status').innerText = "✅ Đã nạp xong " + files.length + " tệp!";
+        playBeep(600); // Kêu nhẹ khi nạp xong
+    });
+
+    // 2. LÀM SẠCH VÀ HIỆN BẢNG HỎI LƯU (Save As)
+    function process(type) {
+        if (!allContent) {
+            alert("Bạn chưa chọn tệp nào!");
+            return;
+        }
+
+        // Chuẩn hóa ký hiệu
+        let words = allContent.replace(/▲/g, '+').replace(/▼/g, '-').split(/[\s,\n\t]+/);
+        let results = [];
+
+        words.forEach(word => {
+            let clean = word.replace(/^[0-9.]+/, '').trim(); // Xóa số thứ tự
+            if (type === 'duong' && clean.includes('+')) results.push(clean);
+            if (type === 'am' && clean.includes('-')) results.push(clean);
+        });
+
+        if (results.length === 0) {
+            alert("Không tìm thấy món nào phù hợp!");
+            return;
+        }
+
+        // Tạo tệp để tải về (Trình duyệt sẽ hiện bảng Save As)
+        const blob = new Blob([results.join('\n')], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = type === 'duong' ? "Thuc_Pham_DUONG_Sach.txt" : "Thuc_Pham_AM_Sach.txt";
+        a.click();
+
+        // 3. PHÁT TIẾNG KÊU KHI XONG (Ting!)
+        playBeep(1000);
+        alert("Thành công! Đã lọc xong " + results.length + " món.");
+    }
+
+    // Hàm tạo tiếng kêu "Bíp" trên trình duyệt
+    function playBeep(freq) {
+        const context = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = freq;
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start();
+        setTimeout(() => oscillator.stop(), 200);
+    }
+</script>
+
+</body>
+</html>

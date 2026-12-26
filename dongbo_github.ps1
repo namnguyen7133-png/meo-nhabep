@@ -1,4 +1,4 @@
-﻿
+﻿ï»¿
 $RepoUrl = "https://github.com/namnguyen7133-png/meo-nhabep.git"
 if (-not (Test-Path ".git")) {
     git init

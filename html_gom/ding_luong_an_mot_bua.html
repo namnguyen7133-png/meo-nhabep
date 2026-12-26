@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Khẩu Phần Ăn Theo Tỉ Lệ Thìa</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin: auto;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .input-section {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .input-section input {
+            width: 35%;
+            padding: 8px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .meal-section {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .meal-section h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .food-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        label {
+            flex: 1;
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 5px;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+            padding: 4px 10px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        .full-width {
+            width: 100%;
+        }
+        .result {
+            margin-top: 20px;
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .result h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .highlight {
+            color: #d9534f;
+            font-weight: bold;
+        }
+        .warning {
+            color: #d9534f;
+            font-weight: bold;
+            background-color: #f8d7da;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .note {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- JSON_DOC_REGISTRY_START -->
+<style>
+  .jd-reg-box{background:#0c4a6e;border:2px solid #38bdf8;border-radius:10px;padding:12px 14px;margin:12px 0;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0;line-height:1.5}
+  .jd-reg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .jd-reg-box code{background:#020617;color:#fde047;padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .jd-reg-btn{background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .jd-reg-btn:hover{background:#0284c7}
+  .jd-reg-note{width:100%;min-height:54px;margin-top:6px;background:#020617;color:#fde047;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:13px}
+</style>
+<div class="jd-reg-box" id="jdRegBox">
+  <div class="jd-reg-head">
+    <b>Sổ ghi nơi nhập/xuất JSON &amp; tài liệu liên quan</b>
+    <div>
+      <button type="button" class="jd-reg-btn" id="jdCopyPath">Copy đường dẫn</button>
+      <button type="button" class="jd-reg-btn" id="jdExportNote">Xuất ghi chú JSON</button>
+      <button type="button" class="jd-reg-btn" id="jdToggleBody">Thu gọn</button>
+    </div>
+  </div>
+  <div id="jdRegBody">
+    <div>HTML hiện tại: <code id="jdHtmlPath"></code></div>
+    <div>Thư mục JSON/Tài liệu: <code id="jdDirPath"></code></div>
+    <div>JSON cùng thư mục: <span id="jdJsonList"></span></div>
+    <div>Tài liệu cùng thư mục: <span id="jdDocList"></span></div>
+    <textarea class="jd-reg-note" id="jdNoteInput" placeholder="Ghi chú nơi nhập/xuất JSON, tên tệp nguồn, mật khẩu/quy ước... (tự lưu trình duyệt)"></textarea>
+  </div>
+</div>
+<script>
+(() => {
+  const HTML_PATH = "D:\\meo_nhabep\\html_gom\\ding_luong_an_mot_bua.html";
+  const DIR_PATH  = "D:\\meo_nhabep\\html_gom";
+  const JSON_LIST = [];
+  const DOC_LIST  = [];
+  const STORAGE_KEY = "jd_reg_note:" + HTML_PATH;
+
+  const elHtml = document.getElementById("jdHtmlPath");
+  const elDir  = document.getElementById("jdDirPath");
+  const elJson = document.getElementById("jdJsonList");
+  const elDoc  = document.getElementById("jdDocList");
+  const elNote = document.getElementById("jdNoteInput");
+  const elBody = document.getElementById("jdRegBody");
+
+  if (elHtml) elHtml.textContent = HTML_PATH;
+  if (elDir)  elDir.textContent  = DIR_PATH;
+  if (elJson) elJson.innerHTML   = JSON_LIST.length ? JSON_LIST.map(x => "<code>" + x + "</code>").join(" ") : "<i>Không có</i>";
+  if (elDoc)  elDoc.innerHTML    = DOC_LIST.length  ? DOC_LIST.map(x => "<code>" + x + "</code>").join(" ")  : "<i>Không có</i>";
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && elNote) elNote.value = saved;
+  } catch {}
+
+  elNote?.addEventListener("input", () => {
+    try { localStorage.setItem(STORAGE_KEY, elNote.value); } catch {}
+  });
+
+  document.getElementById("jdCopyPath")?.addEventListener("click", async () => {
+    const text = "HTML: " + HTML_PATH + "\nFolder: " + DIR_PATH + "\nJSON: " + JSON_LIST.join(", ");
+    try { await navigator.clipboard.writeText(text); alert("Đã copy đường dẫn & danh sách JSON."); }
+    catch { prompt("Copy thủ công:", text); }
+  });
+
+  document.getElementById("jdExportNote")?.addEventListener("click", () => {
+    const payload = {
+      html_path: HTML_PATH,
+      folder: DIR_PATH,
+      json_files: JSON_LIST,
+      doc_files: DOC_LIST,
+      note: elNote ? elNote.value : "",
+      exported_at: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ghi_chu_json_" + (HTML_PATH.split(/[\\/]/).pop() || "page") + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("jdToggleBody")?.addEventListener("click", (e) => {
+    const hidden = elBody.style.display === "none";
+    elBody.style.display = hidden ? "block" : "none";
+    e.target.textContent = hidden ? "Thu gọn" : "Mở rộng";
+  });
+})();
+</script>
+<!-- JSON_DOC_REGISTRY_END -->
+
+<div class="container">
+    <h2>Quản Lý Khẩu Phần Ăn Theo Tỉ Lệ Thìa</h2>
+    <p class="note">
+        <em>Quy ước: 1 bát = 10 thìa | Sức chứa tối đa: 3 bát = 30 thìa</em><br>
+        <strong>Ràng buộc tỉ lệ:</strong> Cứ <strong>1 thìa Cơm</strong> phải gắn với đúng <strong>2 thìa Rau</strong>.
+    </p>
+
+    <!-- THÊM MÓN ĂN MỚI -->
+    <div class="input-section">
+        <h3>Thêm món ăn mới</h3>
+        <input type="text" id="foodName" placeholder="Tên món (VD: Đạm - Cá, Đậu phụ)...">
+        <input type="number" id="foodThia" placeholder="Số thìa..." min="0" value="1">
+        <button onclick="addFoodItem()">Thêm món</button>
+    </div>
+
+    <!-- DANH SÁCH MÓN ĂN TRONG BỮA -->
+    <div class="meal-section">
+        <h3>Thực đơn bữa ăn</h3>
+        <div id="foodList">
+            <!-- Dữ liệu sẽ được tự động tải từ bộ nhớ máy -->
+        </div>
+    </div>
+
+    <button class="full-width" onclick="tinhToanKhauPhan()">Kiểm Tra Sức Chứa Bụng</button>
+
+    <!-- KẾT QUẢ -->
+    <div class="result" id="ketQua">
+        <h3>Kết quả tổng kết bữa ăn:</h3>
+        <p id="chiTietBaoCao"></p>
+        <div class="warning" id=" canhBaoVuotMuc"></div>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu mặc định ban đầu nếu chưa có gì trong bộ nhớ
+    const defaultMenu = [
+        { name: "Cơm", value: 3, type: "com" },
+        { name: "Rau (Tự động theo tỉ lệ 1 cơm : 2 rau)", value: 6, type: "rau" },
+        { name: "Đạm (Cá, Thịt, Đậu phụ...)", value: 1, type: "normal" },
+        { name: "Nước quả (240ml)", value: 10, type: "normal" },
+        { name: "Bánh", value: 4, type: "normal" },
+        { name: "Chuối", value: 4, type: "normal" },
+        { name: "Khoai lang", value: 1, type: "normal" },
+        { name: "Sữa chua", value: 1, type: "normal" },
+        { name: "Thạch hoa quả", value: 1, type: "normal" },
+        { name: "Táo Tây", value: 1, type: "normal" },
+        { name: "Táo đỏ", value: 1, type: "normal" },
+        { name: "Kỷ tử", value: 1, type: "normal" },
+        { name: "Hạn nhân", value: 1, type: "normal" }
+    ];
+
+    // Tải dữ liệu khi mở trang
+    window.onload = function() {
+        loadMenu();
+    };
+
+    function loadMenu() {
+        let savedData = localStorage.getItem('khauPhanAnData');
+        let menuItems = savedData ? JSON.parse(savedData) : defaultMenu;
+        let listDiv = document.getElementById("foodList");
+        listDiv.innerHTML = "";
+
+        menuItems.forEach((item, index) => {
+            let newRow = document.createElement("div");
+            newRow.className = "food-row";
+
+            if (item.type === "com") {
+                newRow.innerHTML = `
+                    <label>${item.name}:</label>
+                    <span><input type="number" id="comInput" class="thia-input" value="${item.value}" min="0" oninput="updateComAndRau()"> thìa</span>
+                    <button class="delete-btn" style="visibility:hidden">Xóa</button>
+                `;
+            } else if (item.type === "rau") {
+                newRow.innerHTML = `
+                    <label>${item.name}:</label>
+                    <span><input type="number" id="rauInput" class="thia-input" value="${item.value}" min="0" readonly style="background-color: #e9ecef;"> thìa</span>
+                    <span>(Khóa tự động)</span>
+                `;
+            } else {
+                newRow.innerHTML = `
+                    <label>${item.name}:</label>
+                    <span><input type="number" class="thia-input" value="${item.value}" min="0" oninput="saveDataToStorage()"> thìa</span>
+                    <button class="delete-btn" onclick="removeFood(${index})">Xóa</button>
+                `;
+            }
+            listDiv.appendChild(newRow);
+        });
+    }
+
+    // Khi thay đổi số lượng Cơm -> Tự động tính Rau và Lưu lại
+    function updateComAndRau() {
+        let comInput = document.getElementById('comInput');
+        let rauInput = document.getElementById('rauInput');
+        if (comInput && rauInput) {
+            let comVal = parseFloat(comInput.value) || 0;
+            rauInput.value = comVal * 2;
+        }
+        saveDataToStorage();
+    }
+
+    // Lưu toàn bộ trạng thái hiện tại vào bộ nhớ trình duyệt
+    function saveDataToStorage() {
+        let rows = document.getElementById("foodList").children;
+        let menuItems = [];
+
+        // Lấy lại các giá trị cố định hoặc động từ giao diện
+        // Ta quy ước danh sách dựa trên thứ tự hiển thị trên màn hình
+        let comVal = document.getElementById('comInput') ? document.getElementById('comInput').value : 3;
+        let rauVal = document.getElementById('rauInput') ? document.getElementById('rauInput').value : 6;
+
+        // Lưu chuẩn cấu trúc
+        menuItems.push({ name: "Cơm", value: comVal, type: "com" });
+        menuItems.push({ name: "Rau (Tự động theo tỉ lệ 1 cơm : 2 rau)", value: rauVal, type: "rau" });
+
+        // Lấy các món còn lại từ dòng thứ 3 trở đi
+        for (let i = 2; i < rows.length; i++) {
+            let label = rows[i].querySelector("label").innerText;
+            let val = rows[i].querySelector(".thia-input").value;
+            menuItems.push({ name: label, value: val, type: "normal" });
+        }
+
+        localStorage.setItem('khauPhanAnData', JSON.stringify(menuItems));
+    }
+
+    function addFoodItem() {
+        let name = document.getElementById("foodName").value.trim();
+        let thia = parseFloat(document.getElementById("foodThia").value) || 0;
+
+        if (name && thia >= 0) {
+            let savedData = localStorage.getItem('khauPhanAnData');
+            let menuItems = savedData ? JSON.parse(savedData) : defaultMenu;
+
+            menuItems.push({ name: name, value: thia, type: "normal" });
+            localStorage.setItem('khauPhanAnData', JSON.stringify(menuItems));
+
+            document.getElementById("foodName").value = "";
+            document.getElementById("foodThia").value = "1";
+            loadMenu();
+        } else {
+            alert("Vui lòng nhập tên món và số lượng thìa hợp lệ!");
+        }
+    }
+
+    function removeFood(index) {
+        let savedData = localStorage.getItem('khauPhanAnData');
+        let menuItems = savedData ? JSON.parse(savedData) : defaultMenu;
+
+        // Xóa phần tử tại vị trí index (cần dịch chuyển do 2 ô đầu là Cơm và Rau)
+        menuItems.splice(index, 1);
+        localStorage.setItem('khauPhanAnData', JSON.stringify(menuItems));
+        loadMenu();
+    }
+
+    function tinhToanKhauPhan() {
+        updateComAndRau();
+        let inputs = document.getElementsByClassName("thia-input");
+        let totalThia = 0;
+
+        for (let i = 0; i < inputs.length; i++) {
+            totalThia += parseFloat(inputs[i].value) || 0;
+        }
+
+        let totalBat = totalThia / 10;
+        let maxThia = 30; // 3 bát = 30 thìa
+
+        let htmlContent = `
+            - <strong>Tổng số thìa nạp vào:</strong> <span class="highlight">${totalThia} thìa</span><br>
+            - <strong>Quy đổi ra số bát:</strong> <span class="highlight">${totalBat.toFixed(1)} bát</span> (Sức chứa tối đa: 3 bát / 30 thìa)<br>
+        `;
+
+        document.getElementById('chiTietBaoCao').innerHTML = htmlContent;
+        
+        let warningDiv = document.getElementById(' canhBaoVuotMuc');
+        let ketQuaDiv = document.getElementById('ketQua');
+        ketQuaDiv.style.display = 'block';
+
+        if (totalThia > maxThia) {
+            warningDiv.style.display = 'block';
+            warningDiv.innerHTML = `⚠️ <strong>Cảnh báo:</strong> Bụng bạn đã vượt quá sức chứa 3 bát (30 thìa)! Đang thừa ra ${totalThia - maxThia} thìa.`;
+        } else if (totalThia === maxThia) {
+            warningDiv.style.display = 'block';
+            warningDiv.innerHTML = `✅ <strong>Hoàn hảo:</strong> Khẩu phần vừa khít sức chứa tối đa 3 bát (30 thìa)!`;
+        } else {
+            warningDiv.style.display = 'block';
+            warningDiv.innerHTML = `👍 <strong>An toàn:</strong> Bụng vẫn còn trống ${maxThia - totalThia} thìa nữa.`;
+        }
+    }
+</script>
+
+</body>
+</html>

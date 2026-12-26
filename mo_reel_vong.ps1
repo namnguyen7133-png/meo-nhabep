@@ -1,35 +1,34 @@
-$root      = 'D:\meo_nhabep'
-$listPath  = Join-Path $root 'reel_vong.txt'
-$statePath = Join-Path $root 'reel_vong_state.json'
-$logPath   = Join-Path $root 'nhat_ky_reel_vong.txt'
+﻿$root = "D:\meo_nhabep"
+$stateFile = Join-Path $root "state\reel_idx.txt"
+$logFile = Join-Path $root ("logs\reel_vong_" + (Get-Date -Format "yyyyMMdd") + ".log")
+$batchSize = 1
 
-if (-not (Test-Path -LiteralPath $listPath)) {
-    "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') | LOI: Khong thay reel_vong.txt" | Out-File -FilePath $logPath -Append -Encoding UTF8
-    exit 1
+$src = Join-Path $root "reel_vong.txt"
+if (-not (Test-Path $src)) {
+    Add-Content $logFile "[$(Get-Date -Format 'HH:mm:ss')] NO_LINK_FILE reel_vong.txt"
+    exit 0
 }
 
-$links = @(Get-Content -LiteralPath $listPath -Encoding UTF8 | Where-Object { $_ -match '^https?://' })
-if ($links.Count -eq 0) {
-    "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') | LOI: reel_vong.txt rong" | Out-File -FilePath $logPath -Append -Encoding UTF8
-    exit 1
+$links = Get-Content $src -Encoding UTF8 |
+    ForEach-Object { $_.Trim() } |
+    Where-Object { $_ -match '^https?://' } |
+    Select-Object -Unique
+
+if (-not $links -or $links.Count -eq 0) {
+    Add-Content $logFile "[$(Get-Date -Format 'HH:mm:ss')] EMPTY_LINKS in reel_vong.txt"
+    exit 0
 }
 
-$index = 0
-if (Test-Path -LiteralPath $statePath) {
-    try {
-        $st = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($null -ne $st.index) { $index = [int]$st.index }
-    } catch {}
+$idx = 0
+if (Test-Path $stateFile) { [int]::TryParse((Get-Content $stateFile -Raw).Trim(), [ref]$idx) | Out-Null }
+if ($idx -ge $links.Count -or $idx -lt 0) { $idx = 0 }
+
+$end = [Math]::Min($idx + $batchSize - 1, $links.Count - 1)
+for ($i = $idx; $i -le $end; $i++) {
+    Start-Process $links[$i] | Out-Null
+    Start-Sleep -Seconds 2
 }
 
-if ($index -ge $links.Count -or $index -lt 0) { $index = 0 }
-$url = [string]$links[$index]
-$stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-
-Start-Process $url
-"$stamp | [$($index + 1)/$($links.Count)] $url" | Out-File -FilePath $logPath -Append -Encoding UTF8
-
-$nextIndex = if ($index + 1 -ge $links.Count) { 0 } else { $index + 1 }
-@{ index = $nextIndex; last_url = $url; updated = $stamp; total = $links.Count } |
-    ConvertTo-Json |
-    Set-Content -LiteralPath $statePath -Encoding UTF8
+$next = ($end + 1) % $links.Count
+Set-Content -Path $stateFile -Value $next -NoNewline -Encoding ASCII
+Add-Content $logFile "[$(Get-Date -Format 'HH:mm:ss')] OPEN $($idx+1)..$($end+1)/$($links.Count) from reel_vong.txt | next=$next"

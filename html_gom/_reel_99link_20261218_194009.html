@@ -1,0 +1,208 @@
+
+<!-- JSON_DOC_REGISTRY_START -->
+<style>
+  .jd-reg-box{background:#0c4a6e;border:2px solid #38bdf8;border-radius:10px;padding:12px 14px;margin:12px 0;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0;line-height:1.5}
+  .jd-reg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .jd-reg-box code{background:#020617;color:#fde047;padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .jd-reg-btn{background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .jd-reg-btn:hover{background:#0284c7}
+  .jd-reg-note{width:100%;min-height:54px;margin-top:6px;background:#020617;color:#fde047;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:13px}
+</style>
+<div class="jd-reg-box" id="jdRegBox">
+  <div class="jd-reg-head">
+    <b>Sổ ghi nơi nhập/xuất JSON &amp; tài liệu liên quan</b>
+    <div>
+      <button type="button" class="jd-reg-btn" id="jdCopyPath">Copy đường dẫn</button>
+      <button type="button" class="jd-reg-btn" id="jdExportNote">Xuất ghi chú JSON</button>
+      <button type="button" class="jd-reg-btn" id="jdToggleBody">Thu gọn</button>
+    </div>
+  </div>
+  <div id="jdRegBody">
+    <div>HTML hiện tại: <code id="jdHtmlPath"></code></div>
+    <div>Thư mục JSON/Tài liệu: <code id="jdDirPath"></code></div>
+    <div>JSON cùng thư mục: <span id="jdJsonList"></span></div>
+    <div>Tài liệu cùng thư mục: <span id="jdDocList"></span></div>
+    <textarea class="jd-reg-note" id="jdNoteInput" placeholder="Ghi chú nơi nhập/xuất JSON, tên tệp nguồn, mật khẩu/quy ước... (tự lưu trình duyệt)"></textarea>
+  </div>
+</div>
+<script>
+(() => {
+  const HTML_PATH = "D:\\meo_nhabep\\html_gom\\_reel_99link_20261218_194009.html";
+  const DIR_PATH  = "D:\\meo_nhabep\\html_gom";
+  const JSON_LIST = [];
+  const DOC_LIST  = [];
+  const STORAGE_KEY = "jd_reg_note:" + HTML_PATH;
+
+  const elHtml = document.getElementById("jdHtmlPath");
+  const elDir  = document.getElementById("jdDirPath");
+  const elJson = document.getElementById("jdJsonList");
+  const elDoc  = document.getElementById("jdDocList");
+  const elNote = document.getElementById("jdNoteInput");
+  const elBody = document.getElementById("jdRegBody");
+
+  if (elHtml) elHtml.textContent = HTML_PATH;
+  if (elDir)  elDir.textContent  = DIR_PATH;
+  if (elJson) elJson.innerHTML   = JSON_LIST.length ? JSON_LIST.map(x => "<code>" + x + "</code>").join(" ") : "<i>Không có</i>";
+  if (elDoc)  elDoc.innerHTML    = DOC_LIST.length  ? DOC_LIST.map(x => "<code>" + x + "</code>").join(" ")  : "<i>Không có</i>";
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && elNote) elNote.value = saved;
+  } catch {}
+
+  elNote?.addEventListener("input", () => {
+    try { localStorage.setItem(STORAGE_KEY, elNote.value); } catch {}
+  });
+
+  document.getElementById("jdCopyPath")?.addEventListener("click", async () => {
+    const text = "HTML: " + HTML_PATH + "\nFolder: " + DIR_PATH + "\nJSON: " + JSON_LIST.join(", ");
+    try { await navigator.clipboard.writeText(text); alert("Đã copy đường dẫn & danh sách JSON."); }
+    catch { prompt("Copy thủ công:", text); }
+  });
+
+  document.getElementById("jdExportNote")?.addEventListener("click", () => {
+    const payload = {
+      html_path: HTML_PATH,
+      folder: DIR_PATH,
+      json_files: JSON_LIST,
+      doc_files: DOC_LIST,
+      note: elNote ? elNote.value : "",
+      exported_at: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ghi_chu_json_" + (HTML_PATH.split(/[\\/]/).pop() || "page") + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("jdToggleBody")?.addEventListener("click", (e) => {
+    const hidden = elBody.style.display === "none";
+    elBody.style.display = hidden ? "block" : "none";
+    e.target.textContent = hidden ? "Thu gọn" : "Mở rộng";
+  });
+})();
+</script>
+<!-- JSON_DOC_REGISTRY_END -->
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<title>Reel 99 Link (99)</title>
+<style>
+body{font-family:Arial,sans-serif;background:#111;color:#eee;margin:20px}
+a{color:#6cf;word-break:break-all}
+li{margin:6px 0}
+.idx{color:#999;display:inline-block;width:36px}
+button{padding:8px 14px;margin-right:8px;cursor:pointer}
+</style>
+<h2>Danh sach Reel tu JSON (99 link)</h2>
+<p><button onclick="openBatch(5)">Mo 5 link tiep</button><span id="st"></span></p>
+<ol style="list-style:none;padding:0"><li><span class="idx">1.</span> <a href="https://www.facebook.com/reel/3075505169460575/" target="_blank" rel="noopener">https://www.facebook.com/reel/3075505169460575/</a></li>
+<li><span class="idx">2.</span> <a href="https://www.facebook.com/reel/1193901949985583/" target="_blank" rel="noopener">https://www.facebook.com/reel/1193901949985583/</a></li>
+<li><span class="idx">3.</span> <a href="https://www.facebook.com/reel/1713248097144068/" target="_blank" rel="noopener">https://www.facebook.com/reel/1713248097144068/</a></li>
+<li><span class="idx">4.</span> <a href="https://www.facebook.com/reel/2019610385371953/" target="_blank" rel="noopener">https://www.facebook.com/reel/2019610385371953/</a></li>
+<li><span class="idx">5.</span> <a href="https://www.facebook.com/reel/982332538085960/" target="_blank" rel="noopener">https://www.facebook.com/reel/982332538085960/</a></li>
+<li><span class="idx">6.</span> <a href="https://www.facebook.com/reel/1474048748049277/" target="_blank" rel="noopener">https://www.facebook.com/reel/1474048748049277/</a></li>
+<li><span class="idx">7.</span> <a href="https://www.facebook.com/reel/2881050118954060/" target="_blank" rel="noopener">https://www.facebook.com/reel/2881050118954060/</a></li>
+<li><span class="idx">8.</span> <a href="https://www.facebook.com/reel/3010209932676498/" target="_blank" rel="noopener">https://www.facebook.com/reel/3010209932676498/</a></li>
+<li><span class="idx">9.</span> <a href="https://www.facebook.com/reel/1948042362833287/" target="_blank" rel="noopener">https://www.facebook.com/reel/1948042362833287/</a></li>
+<li><span class="idx">10.</span> <a href="https://www.facebook.com/reel/1840197387158807/" target="_blank" rel="noopener">https://www.facebook.com/reel/1840197387158807/</a></li>
+<li><span class="idx">11.</span> <a href="https://www.facebook.com/reel/1158358180242345/" target="_blank" rel="noopener">https://www.facebook.com/reel/1158358180242345/</a></li>
+<li><span class="idx">12.</span> <a href="https://www.facebook.com/reel/2258576025080481/" target="_blank" rel="noopener">https://www.facebook.com/reel/2258576025080481/</a></li>
+<li><span class="idx">13.</span> <a href="https://www.facebook.com/reel/1154776874018884/" target="_blank" rel="noopener">https://www.facebook.com/reel/1154776874018884/</a></li>
+<li><span class="idx">14.</span> <a href="https://www.facebook.com/reel/2438419476984062/" target="_blank" rel="noopener">https://www.facebook.com/reel/2438419476984062/</a></li>
+<li><span class="idx">15.</span> <a href="https://www.facebook.com/reel/1771343523974165/" target="_blank" rel="noopener">https://www.facebook.com/reel/1771343523974165/</a></li>
+<li><span class="idx">16.</span> <a href="https://www.facebook.com/reel/2351023049031321/" target="_blank" rel="noopener">https://www.facebook.com/reel/2351023049031321/</a></li>
+<li><span class="idx">17.</span> <a href="https://www.facebook.com/reel/1479051523717093/" target="_blank" rel="noopener">https://www.facebook.com/reel/1479051523717093/</a></li>
+<li><span class="idx">18.</span> <a href="https://www.facebook.com/reel/4250096288622263/" target="_blank" rel="noopener">https://www.facebook.com/reel/4250096288622263/</a></li>
+<li><span class="idx">19.</span> <a href="https://www.facebook.com/reel/1126969853585495/" target="_blank" rel="noopener">https://www.facebook.com/reel/1126969853585495/</a></li>
+<li><span class="idx">20.</span> <a href="https://www.facebook.com/reel/1129171583340779/" target="_blank" rel="noopener">https://www.facebook.com/reel/1129171583340779/</a></li>
+<li><span class="idx">21.</span> <a href="https://www.facebook.com/reel/1632253868227265/" target="_blank" rel="noopener">https://www.facebook.com/reel/1632253868227265/</a></li>
+<li><span class="idx">22.</span> <a href="https://www.facebook.com/reel/28695101413495206/" target="_blank" rel="noopener">https://www.facebook.com/reel/28695101413495206/</a></li>
+<li><span class="idx">23.</span> <a href="https://www.facebook.com/reel/1621101322983115/" target="_blank" rel="noopener">https://www.facebook.com/reel/1621101322983115/</a></li>
+<li><span class="idx">24.</span> <a href="https://www.facebook.com/reel/1868871247588968/" target="_blank" rel="noopener">https://www.facebook.com/reel/1868871247588968/</a></li>
+<li><span class="idx">25.</span> <a href="https://www.facebook.com/reel/1937814980705696/" target="_blank" rel="noopener">https://www.facebook.com/reel/1937814980705696/</a></li>
+<li><span class="idx">26.</span> <a href="https://www.facebook.com/reel/2979369059123191/" target="_blank" rel="noopener">https://www.facebook.com/reel/2979369059123191/</a></li>
+<li><span class="idx">27.</span> <a href="https://www.facebook.com/reel/1502293781828095/" target="_blank" rel="noopener">https://www.facebook.com/reel/1502293781828095/</a></li>
+<li><span class="idx">28.</span> <a href="https://www.facebook.com/reel/2212090059405070/" target="_blank" rel="noopener">https://www.facebook.com/reel/2212090059405070/</a></li>
+<li><span class="idx">29.</span> <a href="https://www.facebook.com/reel/1427648015837539/" target="_blank" rel="noopener">https://www.facebook.com/reel/1427648015837539/</a></li>
+<li><span class="idx">30.</span> <a href="https://www.facebook.com/reel/2185962865328750/" target="_blank" rel="noopener">https://www.facebook.com/reel/2185962865328750/</a></li>
+<li><span class="idx">31.</span> <a href="https://www.facebook.com/reel/3754293411400142/" target="_blank" rel="noopener">https://www.facebook.com/reel/3754293411400142/</a></li>
+<li><span class="idx">32.</span> <a href="https://www.facebook.com/reel/1493263652776540/" target="_blank" rel="noopener">https://www.facebook.com/reel/1493263652776540/</a></li>
+<li><span class="idx">33.</span> <a href="https://www.facebook.com/reel/1732135311606781/" target="_blank" rel="noopener">https://www.facebook.com/reel/1732135311606781/</a></li>
+<li><span class="idx">34.</span> <a href="https://www.facebook.com/reel/1878378713320183/" target="_blank" rel="noopener">https://www.facebook.com/reel/1878378713320183/</a></li>
+<li><span class="idx">35.</span> <a href="https://www.facebook.com/reel/2545442665976649/" target="_blank" rel="noopener">https://www.facebook.com/reel/2545442665976649/</a></li>
+<li><span class="idx">36.</span> <a href="https://www.facebook.com/reel/2248782296035534/" target="_blank" rel="noopener">https://www.facebook.com/reel/2248782296035534/</a></li>
+<li><span class="idx">37.</span> <a href="https://www.facebook.com/reel/3390367008018628/" target="_blank" rel="noopener">https://www.facebook.com/reel/3390367008018628/</a></li>
+<li><span class="idx">38.</span> <a href="https://www.facebook.com/reel/1492775472789972/" target="_blank" rel="noopener">https://www.facebook.com/reel/1492775472789972/</a></li>
+<li><span class="idx">39.</span> <a href="https://www.facebook.com/reel/4582298598750439/" target="_blank" rel="noopener">https://www.facebook.com/reel/4582298598750439/</a></li>
+<li><span class="idx">40.</span> <a href="https://www.facebook.com/reel/1063856949619785/" target="_blank" rel="noopener">https://www.facebook.com/reel/1063856949619785/</a></li>
+<li><span class="idx">41.</span> <a href="https://www.facebook.com/reel/1623253248993459/" target="_blank" rel="noopener">https://www.facebook.com/reel/1623253248993459/</a></li>
+<li><span class="idx">42.</span> <a href="https://www.facebook.com/reel/1128837396156448/" target="_blank" rel="noopener">https://www.facebook.com/reel/1128837396156448/</a></li>
+<li><span class="idx">43.</span> <a href="https://www.facebook.com/reel/3347701818746487/" target="_blank" rel="noopener">https://www.facebook.com/reel/3347701818746487/</a></li>
+<li><span class="idx">44.</span> <a href="https://www.facebook.com/reel/4554492114866622/" target="_blank" rel="noopener">https://www.facebook.com/reel/4554492114866622/</a></li>
+<li><span class="idx">45.</span> <a href="https://www.facebook.com/reel/1096660443005660/" target="_blank" rel="noopener">https://www.facebook.com/reel/1096660443005660/</a></li>
+<li><span class="idx">46.</span> <a href="https://www.facebook.com/reel/1925093671793825/" target="_blank" rel="noopener">https://www.facebook.com/reel/1925093671793825/</a></li>
+<li><span class="idx">47.</span> <a href="https://www.facebook.com/reel/1826828388523215/" target="_blank" rel="noopener">https://www.facebook.com/reel/1826828388523215/</a></li>
+<li><span class="idx">48.</span> <a href="https://www.facebook.com/reel/1665259558565128/" target="_blank" rel="noopener">https://www.facebook.com/reel/1665259558565128/</a></li>
+<li><span class="idx">49.</span> <a href="https://www.facebook.com/reel/4789318941292118/" target="_blank" rel="noopener">https://www.facebook.com/reel/4789318941292118/</a></li>
+<li><span class="idx">50.</span> <a href="https://www.facebook.com/reel/1710635960474017/" target="_blank" rel="noopener">https://www.facebook.com/reel/1710635960474017/</a></li>
+<li><span class="idx">51.</span> <a href="https://www.facebook.com/reel/1186447460601995/" target="_blank" rel="noopener">https://www.facebook.com/reel/1186447460601995/</a></li>
+<li><span class="idx">52.</span> <a href="https://www.facebook.com/reel/1711081283740202/" target="_blank" rel="noopener">https://www.facebook.com/reel/1711081283740202/</a></li>
+<li><span class="idx">53.</span> <a href="https://www.facebook.com/reel/1187441137163083/" target="_blank" rel="noopener">https://www.facebook.com/reel/1187441137163083/</a></li>
+<li><span class="idx">54.</span> <a href="https://www.facebook.com/reel/1431080680098597/" target="_blank" rel="noopener">https://www.facebook.com/reel/1431080680098597/</a></li>
+<li><span class="idx">55.</span> <a href="https://www.facebook.com/reel/1093514230149896/" target="_blank" rel="noopener">https://www.facebook.com/reel/1093514230149896/</a></li>
+<li><span class="idx">56.</span> <a href="https://www.facebook.com/reel/1026968320415020/" target="_blank" rel="noopener">https://www.facebook.com/reel/1026968320415020/</a></li>
+<li><span class="idx">57.</span> <a href="https://www.facebook.com/reel/1161207843315196/" target="_blank" rel="noopener">https://www.facebook.com/reel/1161207843315196/</a></li>
+<li><span class="idx">58.</span> <a href="https://www.facebook.com/reel/1153547760739620/" target="_blank" rel="noopener">https://www.facebook.com/reel/1153547760739620/</a></li>
+<li><span class="idx">59.</span> <a href="https://www.facebook.com/reel/1110992787995412/" target="_blank" rel="noopener">https://www.facebook.com/reel/1110992787995412/</a></li>
+<li><span class="idx">60.</span> <a href="https://www.facebook.com/reel/2684648495310567/" target="_blank" rel="noopener">https://www.facebook.com/reel/2684648495310567/</a></li>
+<li><span class="idx">61.</span> <a href="https://www.facebook.com/reel/1867104134625665/" target="_blank" rel="noopener">https://www.facebook.com/reel/1867104134625665/</a></li>
+<li><span class="idx">62.</span> <a href="https://www.facebook.com/reel/2228939928015825/" target="_blank" rel="noopener">https://www.facebook.com/reel/2228939928015825/</a></li>
+<li><span class="idx">63.</span> <a href="https://www.facebook.com/reel/1135207449319222/" target="_blank" rel="noopener">https://www.facebook.com/reel/1135207449319222/</a></li>
+<li><span class="idx">64.</span> <a href="https://www.facebook.com/reel/2241052869831999/" target="_blank" rel="noopener">https://www.facebook.com/reel/2241052869831999/</a></li>
+<li><span class="idx">65.</span> <a href="https://www.facebook.com/reel/1708016047388436/" target="_blank" rel="noopener">https://www.facebook.com/reel/1708016047388436/</a></li>
+<li><span class="idx">66.</span> <a href="https://www.facebook.com/reel/977949491474705/" target="_blank" rel="noopener">https://www.facebook.com/reel/977949491474705/</a></li>
+<li><span class="idx">67.</span> <a href="https://www.facebook.com/reel/1908600286980309/" target="_blank" rel="noopener">https://www.facebook.com/reel/1908600286980309/</a></li>
+<li><span class="idx">68.</span> <a href="https://www.facebook.com/reel/1534276741901168/" target="_blank" rel="noopener">https://www.facebook.com/reel/1534276741901168/</a></li>
+<li><span class="idx">69.</span> <a href="https://www.facebook.com/reel/1502474278654736/" target="_blank" rel="noopener">https://www.facebook.com/reel/1502474278654736/</a></li>
+<li><span class="idx">70.</span> <a href="https://www.facebook.com/reel/29708450685506995/" target="_blank" rel="noopener">https://www.facebook.com/reel/29708450685506995/</a></li>
+<li><span class="idx">71.</span> <a href="https://www.facebook.com/reel/1884223819592818/" target="_blank" rel="noopener">https://www.facebook.com/reel/1884223819592818/</a></li>
+<li><span class="idx">72.</span> <a href="https://www.facebook.com/reel/1236628878691446/" target="_blank" rel="noopener">https://www.facebook.com/reel/1236628878691446/</a></li>
+<li><span class="idx">73.</span> <a href="https://www.facebook.com/reel/40260886783558806/" target="_blank" rel="noopener">https://www.facebook.com/reel/40260886783558806/</a></li>
+<li><span class="idx">74.</span> <a href="https://www.facebook.com/reel/1892225705458933/" target="_blank" rel="noopener">https://www.facebook.com/reel/1892225705458933/</a></li>
+<li><span class="idx">75.</span> <a href="https://www.facebook.com/reel/1130097929517954/" target="_blank" rel="noopener">https://www.facebook.com/reel/1130097929517954/</a></li>
+<li><span class="idx">76.</span> <a href="https://www.facebook.com/reel/4818000215088009/" target="_blank" rel="noopener">https://www.facebook.com/reel/4818000215088009/</a></li>
+<li><span class="idx">77.</span> <a href="https://www.facebook.com/reel/1126054473499899/" target="_blank" rel="noopener">https://www.facebook.com/reel/1126054473499899/</a></li>
+<li><span class="idx">78.</span> <a href="https://www.facebook.com/reel/1433416958967180/" target="_blank" rel="noopener">https://www.facebook.com/reel/1433416958967180/</a></li>
+<li><span class="idx">79.</span> <a href="https://www.facebook.com/reel/1458588677331708/" target="_blank" rel="noopener">https://www.facebook.com/reel/1458588677331708/</a></li>
+<li><span class="idx">80.</span> <a href="https://www.facebook.com/reel/1769497838241724/" target="_blank" rel="noopener">https://www.facebook.com/reel/1769497838241724/</a></li>
+<li><span class="idx">81.</span> <a href="https://www.facebook.com/reel/1127141303473287/" target="_blank" rel="noopener">https://www.facebook.com/reel/1127141303473287/</a></li>
+<li><span class="idx">82.</span> <a href="https://www.facebook.com/reel/2267105741354460/" target="_blank" rel="noopener">https://www.facebook.com/reel/2267105741354460/</a></li>
+<li><span class="idx">83.</span> <a href="https://www.facebook.com/reel/1914742689970495/" target="_blank" rel="noopener">https://www.facebook.com/reel/1914742689970495/</a></li>
+<li><span class="idx">84.</span> <a href="https://www.facebook.com/reel/1639531668210341/" target="_blank" rel="noopener">https://www.facebook.com/reel/1639531668210341/</a></li>
+<li><span class="idx">85.</span> <a href="https://www.facebook.com/reel/2159351105457665/" target="_blank" rel="noopener">https://www.facebook.com/reel/2159351105457665/</a></li>
+<li><span class="idx">86.</span> <a href="https://www.facebook.com/reel/1518370733487492/" target="_blank" rel="noopener">https://www.facebook.com/reel/1518370733487492/</a></li>
+<li><span class="idx">87.</span> <a href="https://www.facebook.com/reel/1124634653806574/" target="_blank" rel="noopener">https://www.facebook.com/reel/1124634653806574/</a></li>
+<li><span class="idx">88.</span> <a href="https://www.facebook.com/reel/29986914170898948/" target="_blank" rel="noopener">https://www.facebook.com/reel/29986914170898948/</a></li>
+<li><span class="idx">89.</span> <a href="https://www.facebook.com/reel/4050196195277089/" target="_blank" rel="noopener">https://www.facebook.com/reel/4050196195277089/</a></li>
+<li><span class="idx">90.</span> <a href="https://www.facebook.com/reel/2165704330705689/" target="_blank" rel="noopener">https://www.facebook.com/reel/2165704330705689/</a></li>
+<li><span class="idx">91.</span> <a href="https://www.facebook.com/reel/2121300875227056/" target="_blank" rel="noopener">https://www.facebook.com/reel/2121300875227056/</a></li>
+<li><span class="idx">92.</span> <a href="https://www.facebook.com/reel/2069385450393931/" target="_blank" rel="noopener">https://www.facebook.com/reel/2069385450393931/</a></li>
+<li><span class="idx">93.</span> <a href="https://www.facebook.com/reel/1801683387729773/" target="_blank" rel="noopener">https://www.facebook.com/reel/1801683387729773/</a></li>
+<li><span class="idx">94.</span> <a href="https://www.facebook.com/reel/30062130213373688/" target="_blank" rel="noopener">https://www.facebook.com/reel/30062130213373688/</a></li>
+<li><span class="idx">95.</span> <a href="https://www.facebook.com/reel/2095437174488296/" target="_blank" rel="noopener">https://www.facebook.com/reel/2095437174488296/</a></li>
+<li><span class="idx">96.</span> <a href="https://www.facebook.com/reel/1777217130155323/" target="_blank" rel="noopener">https://www.facebook.com/reel/1777217130155323/</a></li>
+<li><span class="idx">97.</span> <a href="https://www.facebook.com/reel/971936425743789/" target="_blank" rel="noopener">https://www.facebook.com/reel/971936425743789/</a></li>
+<li><span class="idx">98.</span> <a href="https://www.facebook.com/reel/1454754470204419/" target="_blank" rel="noopener">https://www.facebook.com/reel/1454754470204419/</a></li>
+<li><span class="idx">99.</span> <a href="https://www.facebook.com/reel/1193822150264887/" target="_blank" rel="noopener">https://www.facebook.com/reel/1193822150264887/</a></li></ol>
+<script>
+const urls = ["https://www.facebook.com/reel/3075505169460575/", "https://www.facebook.com/reel/1193901949985583/", "https://www.facebook.com/reel/1713248097144068/", "https://www.facebook.com/reel/2019610385371953/", "https://www.facebook.com/reel/982332538085960/", "https://www.facebook.com/reel/1474048748049277/", "https://www.facebook.com/reel/2881050118954060/", "https://www.facebook.com/reel/3010209932676498/", "https://www.facebook.com/reel/1948042362833287/", "https://www.facebook.com/reel/1840197387158807/", "https://www.facebook.com/reel/1158358180242345/", "https://www.facebook.com/reel/2258576025080481/", "https://www.facebook.com/reel/1154776874018884/", "https://www.facebook.com/reel/2438419476984062/", "https://www.facebook.com/reel/1771343523974165/", "https://www.facebook.com/reel/2351023049031321/", "https://www.facebook.com/reel/1479051523717093/", "https://www.facebook.com/reel/4250096288622263/", "https://www.facebook.com/reel/1126969853585495/", "https://www.facebook.com/reel/1129171583340779/", "https://www.facebook.com/reel/1632253868227265/", "https://www.facebook.com/reel/28695101413495206/", "https://www.facebook.com/reel/1621101322983115/", "https://www.facebook.com/reel/1868871247588968/", "https://www.facebook.com/reel/1937814980705696/", "https://www.facebook.com/reel/2979369059123191/", "https://www.facebook.com/reel/1502293781828095/", "https://www.facebook.com/reel/2212090059405070/", "https://www.facebook.com/reel/1427648015837539/", "https://www.facebook.com/reel/2185962865328750/", "https://www.facebook.com/reel/3754293411400142/", "https://www.facebook.com/reel/1493263652776540/", "https://www.facebook.com/reel/1732135311606781/", "https://www.facebook.com/reel/1878378713320183/", "https://www.facebook.com/reel/2545442665976649/", "https://www.facebook.com/reel/2248782296035534/", "https://www.facebook.com/reel/3390367008018628/", "https://www.facebook.com/reel/1492775472789972/", "https://www.facebook.com/reel/4582298598750439/", "https://www.facebook.com/reel/1063856949619785/", "https://www.facebook.com/reel/1623253248993459/", "https://www.facebook.com/reel/1128837396156448/", "https://www.facebook.com/reel/3347701818746487/", "https://www.facebook.com/reel/4554492114866622/", "https://www.facebook.com/reel/1096660443005660/", "https://www.facebook.com/reel/1925093671793825/", "https://www.facebook.com/reel/1826828388523215/", "https://www.facebook.com/reel/1665259558565128/", "https://www.facebook.com/reel/4789318941292118/", "https://www.facebook.com/reel/1710635960474017/", "https://www.facebook.com/reel/1186447460601995/", "https://www.facebook.com/reel/1711081283740202/", "https://www.facebook.com/reel/1187441137163083/", "https://www.facebook.com/reel/1431080680098597/", "https://www.facebook.com/reel/1093514230149896/", "https://www.facebook.com/reel/1026968320415020/", "https://www.facebook.com/reel/1161207843315196/", "https://www.facebook.com/reel/1153547760739620/", "https://www.facebook.com/reel/1110992787995412/", "https://www.facebook.com/reel/2684648495310567/", "https://www.facebook.com/reel/1867104134625665/", "https://www.facebook.com/reel/2228939928015825/", "https://www.facebook.com/reel/1135207449319222/", "https://www.facebook.com/reel/2241052869831999/", "https://www.facebook.com/reel/1708016047388436/", "https://www.facebook.com/reel/977949491474705/", "https://www.facebook.com/reel/1908600286980309/", "https://www.facebook.com/reel/1534276741901168/", "https://www.facebook.com/reel/1502474278654736/", "https://www.facebook.com/reel/29708450685506995/", "https://www.facebook.com/reel/1884223819592818/", "https://www.facebook.com/reel/1236628878691446/", "https://www.facebook.com/reel/40260886783558806/", "https://www.facebook.com/reel/1892225705458933/", "https://www.facebook.com/reel/1130097929517954/", "https://www.facebook.com/reel/4818000215088009/", "https://www.facebook.com/reel/1126054473499899/", "https://www.facebook.com/reel/1433416958967180/", "https://www.facebook.com/reel/1458588677331708/", "https://www.facebook.com/reel/1769497838241724/", "https://www.facebook.com/reel/1127141303473287/", "https://www.facebook.com/reel/2267105741354460/", "https://www.facebook.com/reel/1914742689970495/", "https://www.facebook.com/reel/1639531668210341/", "https://www.facebook.com/reel/2159351105457665/", "https://www.facebook.com/reel/1518370733487492/", "https://www.facebook.com/reel/1124634653806574/", "https://www.facebook.com/reel/29986914170898948/", "https://www.facebook.com/reel/4050196195277089/", "https://www.facebook.com/reel/2165704330705689/", "https://www.facebook.com/reel/2121300875227056/", "https://www.facebook.com/reel/2069385450393931/", "https://www.facebook.com/reel/1801683387729773/", "https://www.facebook.com/reel/30062130213373688/", "https://www.facebook.com/reel/2095437174488296/", "https://www.facebook.com/reel/1777217130155323/", "https://www.facebook.com/reel/971936425743789/", "https://www.facebook.com/reel/1454754470204419/", "https://www.facebook.com/reel/1193822150264887/"];
+let pos = 0;
+function openBatch(n){
+  const end = Math.min(pos + n, urls.length);
+  for(let i=pos;i<end;i++) window.open(urls[i], "_blank");
+  pos = end >= urls.length ? 0 : end;
+  document.getElementById("st").textContent = " Da mo toi " + end + "/" + urls.length;
+}
+</script></html>
