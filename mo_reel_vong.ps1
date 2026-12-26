@@ -25,10 +25,11 @@ if ($idx -ge $links.Count -or $idx -lt 0) { $idx = 0 }
 
 $end = [Math]::Min($idx + $batchSize - 1, $links.Count - 1)
 for ($i = $idx; $i -le $end; $i++) {
-    Start-Process $links[$i] | Out-Null
+    $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"; if (-not (Test-Path $chrome)) { $chrome = "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe" }; Start-Process -FilePath $chrome -ArgumentList '--profile-directory="Profile 3"', '--autoplay-policy=no-user-gesture-required', $links[$i] | Out-Null
     Start-Sleep -Seconds 2
 }
 
 $next = ($end + 1) % $links.Count
 Set-Content -Path $stateFile -Value $next -NoNewline -Encoding ASCII
 Add-Content $logFile "[$(Get-Date -Format 'HH:mm:ss')] OPEN $($idx+1)..$($end+1)/$($links.Count) from reel_vong.txt | next=$next"
+
